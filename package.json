@@ -1,0 +1,50 @@
+{
+  "name": "chaskiboom-lab",
+  "version": "0.8.0",
+  "description": "Tutor Interactivo de Ajedrez",
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "prebuild": "node assets.mjs",
+    "predev": "node assets.mjs",
+    "e2e": "playwright test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DanielTDFdev/ChaskiBoom-Lab.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/DanielTDFdev/ChaskiBoom-Lab/issues"
+  },
+  "homepage": "https://github.com/DanielTDFdev/ChaskiBoom-Lab#readme",
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "chess.js": "^1.4.0",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "stockfish": "17.1.0"
+  },
+  "devDependencies": {
+    "@echogarden/espeak-ng-emscripten": "0.3.5",
+    "@pipedog/espeak-ng": "0.12.0",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "kokoro-js": "1.2.1",
+    "kokoro-q8-shards": "1.0.0",
+    "mespeak": "2.0.2",
+    "onnxruntime-node": "1.21.0",
+    "onnxruntime-web": "1.22.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vite-plugin-pwa": "^2.0.0"
+  }
+}
