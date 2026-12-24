@@ -9,7 +9,7 @@ async function position(page: Page, mode: string, moves: string[]) {
       ),
     { mode, moves },
   );
-  await page.goto("./");
+  await page.goto("./?tutor");
 }
 async function move(page: Page, from: string, to: string) {
   for (const s of [from, to])
@@ -18,7 +18,7 @@ async function move(page: Page, from: string, to: string) {
 test("Aprender explica la selección, ambas jugadas y el historial", async ({
   page,
 }) => {
-  await page.goto("./");
+  await page.goto("./?tutor");
   await expect(page.getByRole("button", { name: "Aprender" })).toHaveAttribute(
     "aria-pressed",
     "true",

@@ -4,7 +4,7 @@ test("BattleChess comparte las piezas con el tutor y conserva las preferencias p
   page,
 }) => {
   await page.addInitScript(() => localStorage.setItem("mentor:1:game", "null"));
-  await page.goto("./");
+  await page.goto("./?tutor");
   const pawn = page.locator("[data-square=e2] img");
   await expect(pawn).toHaveAttribute("src", "./pieces/merida/wP.svg");
   await page.getByLabel("Configuración").click();
@@ -40,7 +40,7 @@ test("el rey vencido cae y el vencedor festeja en el mate del loco", async ({
       }),
     ),
   );
-  await page.goto("./");
+  await page.goto("./?tutor");
   await expect(page.locator("[data-square=e1] .fallen")).toBeVisible();
   await expect(page.locator("[data-square=e8] .cheer")).toBeVisible();
 });

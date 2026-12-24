@@ -1,12 +1,18 @@
 # ChaskiBoom-Lab
 
-Laboratorio de ajedrez 2D. El tablero, las piezas, los sonidos de jugada y los efectos de llegada y mate se adaptaron de [BattleChess](https://github.com/DanielTDFdev/BattleChess/tree/989db7179f6f7e31ab3331bc504356afce94b9a9), © 2026 Daniel Camargo. En Configuración podés elegir entre 25 juegos de piezas. La partida comparte posición e historial con el [tutor de chess-mentor](https://github.com/DanielTDFdev/chess-mentor/tree/087f7445e217d79ebab1fab198d71c205749a523). Las partidas y los ajustes usan el prefijo propio `chaskiboom-lab:1:`.
+Laboratorio de ajedrez 2D. El tablero, las piezas, los sonidos de jugada y los efectos de llegada y mate se adaptaron de [BattleChess](https://github.com/DanielTDFdev/BattleChess/tree/989db7179f6f7e31ab3331bc504356afce94b9a9), © 2026 Daniel Camargo. El [tutor de chess-mentor](https://github.com/DanielTDFdev/chess-mentor/tree/087f7445e217d79ebab1fab198d71c205749a523) usa el mismo set de piezas y las preferencias de sonido del juego.
 
-Esta primera versión está orientada al entrenamiento individual. No incluye las partidas en red ni los relojes de BattleChess. El laboratorio se compila y despliega de forma independiente.
+## [Jugar en GitHub Pages](https://danieltdfdev.github.io/ChaskiBoom-Lab/)
 
-Tutor de ajedrez en castellano argentino. La v0.8.0 permite practicar contra Stockfish, ver una demostración y resolver cuatro lecciones. Funciona en el navegador sin cuentas, claves ni servidor de aplicación.
+En la portada elegí **Set de piezas** para ver los caballos de cada uno de los 25 estilos. También podés cambiarlo en **Menú → Piezas** durante la partida y en **Configuración → Piezas 2D** en el tutor.
 
-La versión que estás usando aparece junto a BattleChess 2D y en Configuración. Cuando el navegador activa una actualización con la app abierta, tocá **Actualizar** para cargarla cuando quieras.
+- **Contra la CPU** ofrece seis niveles y elección de color. **Dos jugadores** permite compartir el dispositivo. En ambos modos podés elegir un cronómetro sin límite o una cuenta regresiva de 3+0, 3+2, 5+0, 10+0, 10+5 o 15+10. En 3+2 cada jugador dispone de tres minutos y suma dos segundos por jugada. Los relojes locales se detienen durante animaciones y diálogos. Pulsá **Tutor** para explicar la última jugada de la posición que estás viendo.
+- **Online** requiere conexión y acceso con Google. Elegí **Nueva partida**, seleccioná Blitz, Rápida o Por días y creá un enlace o invitá a un amigo. La invitación dura 24 horas. El blanco inicia la partida. En las partidas con reloj cada jugador tiene 30 segundos para hacer su primera jugada. La cuenta regresiva normal empieza después de esas dos jugadas. El tiempo online sigue corriendo si salís del tablero. El tutor se habilita al terminar para revisar las jugadas.
+- **[Entrenar con el tutor](https://danieltdfdev.github.io/ChaskiBoom-Lab/?tutor)** conserva la partida asistida, la voz, la academia y el progreso del laboratorio. Los cronómetros miden el tiempo de reflexión en la sesión actual y se pausan durante las explicaciones guiadas. Tocá el logo para volver al inicio.
+
+### Datos online
+
+La aplicación usa el servicio de Firebase de BattleChess con una sesión independiente. Los perfiles, apodos, preferencias de cuenta, amigos, presencia, invitaciones y chat se comparten con ese servicio. La lista de partidas del laboratorio se guarda en `users/<uid>/labGames` y solo admite identificadores `lab-`. La base de datos conserva el formato de BattleChess en `games/<id>`. El prefijo separa las listas en el cliente, no crea una base privada. Las partidas locales y el entrenamiento funcionan sin iniciar sesión. Nunca incluyas credenciales de administrador en el cliente.
 
 ## Ejecución
 
@@ -19,7 +25,7 @@ npm run dev
 
 Abrí la dirección que imprime Vite. Tocá una pieza y su destino o arrastrala. Elegí **Nueva partida** para cambiar color y dificultad.
 
-## Modos
+## Modos del tutor
 
 - **Aprender** se activa al empezar por primera vez y al recuperar partidas de la versión anterior. Tocá una pieza para explorar un destino legal. Después de cada jugada tuya, el rival espera. Tocá **Continuar** para avanzar una explicación por vez. En el último paso, el mismo botón dice **Dar turno al rival**. Solo entonces, al tocarlo, responde el rival. La pausa se conserva al recargar. Si jugás con negras, las blancas abren automáticamente. Cada paso muestra una frase y señala una casilla. También podés avanzar tocando el tablero durante la pausa, sin darle el turno al rival. La flecha hacia atrás repite el paso anterior. En tu turno, el tablero queda libre para jugar.
 - **Practicar** explica qué podría pasar en palabras cotidianas, sin puntajes ni códigos de jugadas. Cuando aparece **Ver la amenaza**, podés explorar la respuesta en el tablero sin cambiar la partida. Con **Ver cómo defenderme** podés ver una respuesta y por qué sirve. Si ya sería mate, el tutor busca cómo evitarlo antes. Si no encuentra una defensa clara, te lo avisa.
@@ -73,9 +79,9 @@ Para probar con un Chromium ya instalado en Linux, después de compilar ejecutá
 
 ## GitHub Pages y PWA
 
-En Settings → Pages seleccioná GitHub Actions. El flujo de `.github/workflows/pages.yml` prueba los cambios y publica `dist` al actualizar main o ejecutar el flujo manualmente. La ruta de prueba es `/ChaskiBoom-Lab/`. El motor Lite de un hilo evita SharedArrayBuffer y las cabeceras COOP/COEP. El servidor debe entregar WASM como `application/wasm`.
+El sitio se publica desde la raíz de la rama `gh-pages`. El entorno de GitHub permite desplegar esa rama. En `main` y en los PR, `.github/workflows/pages.yml` ejecuta las pruebas. En `main` también genera el artefacto con el sitio. Para publicar una versión, sincronizá el contenido de `dist/` en la copia de `gh-pages`, conservá `.nojekyll` y subí el commit. La ruta de prueba es `/ChaskiBoom-Lab/`. El motor Lite de un hilo evita SharedArrayBuffer y las cabeceras COOP/COEP. El servidor debe entregar WASM como `application/wasm`.
 
-Para probar la instalación, cargá el sitio por HTTPS y esperá a que termine la descarga inicial de unos 14 MiB. En Safari para iPhone usá **Compartir → Agregar a inicio**. Verificá en el dispositivo que el rival responda, que funcionen los toques y el arrastre, y que después de cerrar y abrir sin conexión se recupere la partida. El caché depende del espacio disponible y de las políticas del navegador.
+Para probar la instalación, cargá el sitio por HTTPS y esperá a que termine la descarga inicial de unos 16 MiB. En Safari para iPhone usá **Compartir → Agregar a inicio**. Verificá en el dispositivo que el rival responda, que funcionen los toques y el arrastre, y que después de cerrar y abrir sin conexión se recupere la partida. El caché depende del espacio disponible y de las políticas del navegador.
 
 ## Licencias
 

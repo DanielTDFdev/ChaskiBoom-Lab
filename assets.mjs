@@ -13,6 +13,9 @@ for (const file of readdirSync("node_modules/stockfish/src").filter((f) =>
 for (const pkg of [
   "stockfish",
   "chess.js",
+  "chess-classic",
+  "@fontsource-variable/cinzel",
+  "@fontsource-variable/eb-garamond",
   "react",
   "react-dom",
   "scheduler",

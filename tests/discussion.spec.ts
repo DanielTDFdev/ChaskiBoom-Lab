@@ -26,7 +26,7 @@ test("discutir una sugerencia débil con texto y en el tablero sin afectar la pa
       } else send.call(this, msg);
     };
   });
-  await page.goto("./");
+  await page.goto("./?tutor");
   await page.locator(".show-me").click();
   await page.locator(".discuss").click({ timeout: 15000 });
   await expect(page.locator("[data-square=c7]")).toHaveAccessibleName(

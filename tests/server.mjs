@@ -10,6 +10,7 @@ const types = {
   ".mp3": "audio/mpeg",
   ".wasm": "application/wasm",
   ".svg": "image/svg+xml",
+  ".webp": "image/webp",
   ".webmanifest": "application/manifest+json",
   ".png": "image/png",
   ".woff2": "font/woff2",

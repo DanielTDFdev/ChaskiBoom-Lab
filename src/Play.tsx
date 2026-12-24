@@ -1,3 +1,4 @@
+import { SessionClock } from "./SessionClock";
 import { defenseFor, type Defense } from "./defense";
 import { steps } from "./visual";
 import { VisualGuide } from "./VisualGuide";
@@ -547,6 +548,18 @@ export function Play({
             </strong>
           )}
         </div>
+        <SessionClock
+          key={match.date + c}
+          active={
+            live &&
+            !end &&
+            !waiting &&
+            !demo.active &&
+            !candidate &&
+            !error &&
+            game.turn() === c
+          }
+        />
         <span className="color">
           <i className={c} />
           {side(c)}

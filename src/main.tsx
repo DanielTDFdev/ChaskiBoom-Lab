@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import "@fontsource-variable/manrope";
+import "@fontsource-variable/cinzel";
 import "./style.css";
 import { Play } from "./Play";
 import { Academy } from "./Academy";
@@ -57,15 +58,17 @@ function App() {
       >
         <header>
           <div className="bar">
-            <strong>
-              <img src="./icon.svg" alt="" />
-              <span className="wordmark">
-                ChaskiBoom-Lab
-                <small>
-                  BattleChess 2D <span className="version">v{version}</span>
-                </small>
-              </span>
-            </strong>
+            <a className="home-link" href="./" aria-label="Volver al inicio">
+              <strong>
+                <img src="./battle/logo.webp" alt="" />
+                <span className="wordmark">
+                  ChaskiBoom-Lab
+                  <small>
+                    BattleChess 2D <span className="version">v{version}</span>
+                  </small>
+                </span>
+              </strong>
+            </a>
             <nav>
               {[ChessKnight, GraduationCap, ChartNoAxesColumn].map(
                 (Icon, i) => (

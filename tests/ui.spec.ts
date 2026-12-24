@@ -1,7 +1,7 @@
 import { finishGuide } from "./finishGuide";
 import { test, expect } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
-  await page.goto("./");
+  await page.goto("./?tutor");
 });
 test("motor, ayuda, revisión y deshacer", async ({ page }) => {
   const square = (s: string) => page.locator("[data-square=" + s + "]");
