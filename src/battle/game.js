@@ -18,7 +18,7 @@ const PIECE_SETS = Object.fromEntries(Array.from(document.querySelectorAll('#pse
   value, Object.fromEntries(['w','b'].flatMap(c => [...'kqrbnp'].map(t => [c+t,'./pieces/'+value+'/'+c+t.toUpperCase()+'.svg'])))
 ]));
 const SOUNDS = Object.fromEntries('castle check come deny lose move_b move_w prompt short_in_time win'.split(' ').map(k=>[k,'./sounds/'+k+'.mp3']));
-const BUILD = 'lab-0.12.0';
+const BUILD = 'lab-0.13.0';
 const $ = id => document.getElementById(id);
 const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','m'],b:['Alfil','m'],r:['Torre','f'],q:['Dama','f'],k:['Rey','m']}).map(([k,name])=>[k,{name}]));
   const sideAdj = (c, g) => (c === 'w' ? (g === 'f' ? 'blanca' : 'blanco') : (g === 'f' ? 'negra' : 'negro'));
@@ -1066,6 +1066,19 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
       mark();
     }
     const settings = document.createElement('div');
+    // La selección queda en el formulario hasta que se confirma la partida.
+    if (training) {
+      const modes = document.createElement('fieldset');
+      modes.className = 'trainingModes';
+      modes.innerHTML = `
+        <legend>Modo de entrenamiento</legend>
+        <label><input type="radio" name="trainingMode" value="Aprender" aria-label="Aprender">
+          <strong>Aprender</strong><small>Guía paso a paso</small></label>
+        <label><input type="radio" name="trainingMode" value="Practicar" aria-label="Practicar">
+          <strong>Practicar</strong><small>Avisos de riesgo</small></label>`;
+      for (const input of modes.querySelectorAll('input')) input.checked = input.value === tutor.trainingMode;
+      settings.append(modes);
+    }
     if (node) settings.append(node);
     const clock = document.createElement('label');
     clock.className = 'lab-time';
@@ -1076,9 +1089,9 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
     try { options.value = localStorage.getItem('chaskiboom-lab.clock') || ''; } catch {}
     clock.append(options);
     settings.append(clock);
-    showModal('Nueva partida', message(), [
+    showModal(training ? 'Entrenar con el tutor' : 'Nueva partida', message(), [
       { label: 'Comenzar', primary: true, onClick: () => {
-        if (vsCpu) tutor.prepare(training);
+        if (vsCpu) tutor.prepare(settings.querySelector('[name=trainingMode]:checked')?.value);
         resetGame(col);
         try { localStorage.setItem('chaskiboom-lab.clock', options.value); } catch {}
         localTC = options.value ? modeData(options.value).tc : null;

@@ -107,10 +107,13 @@ test("Entrenar usa la misma configuración y tablero de CPU con el tutor encendi
   await page.goto("./");
   await page.selectOption("#homeSets", "pixel");
   await page.click("[data-go=cpu]");
-  const settings = await page.locator("#modal").innerText();
+  await expect(page.locator(".trainingModes")).toHaveCount(0);
+  const shared = page.locator(".colPick, .lvlPick, .lab-time");
+  const settings = await shared.allTextContents();
   await page.click("#mBtns button:not(.primary)");
   await page.click("[data-go=tutor]");
-  expect(await page.locator("#modal").innerText()).toBe(settings);
+  expect(await shared.allTextContents()).toEqual(settings);
+  await expect(page.getByRole("radio", { name: "Aprender" })).toBeChecked();
   await page.click("[data-c=w]");
   await page.selectOption(".lab-time select", "3+2");
   await page.click("#mBtns .primary");
@@ -149,4 +152,37 @@ test("el enlace de entrenamiento abre la CPU y permite cancelar", async ({
     "true",
   );
   await expect(page.locator("#liveArrows .guide").first()).toBeVisible();
+});
+
+test("Entrenar permite elegir Practicar, recordar al comenzar y cancelar sin guardar", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  await page.goto("./?tutor");
+  const practice = page.getByRole("radio", { name: "Practicar" });
+  const learn = page.getByRole("radio", { name: "Aprender" });
+  await practice.check();
+  await page.click("[data-c=w]");
+  await page.selectOption(".lab-time select", "5+0");
+  await page.locator(".lvlPick button").nth(2).click();
+  await expect(practice).toBeChecked();
+  await page.click("#mBtns .primary");
+  await expect(page.locator("#activeMode")).toHaveText("Practicar");
+  await expect(page.locator("#livePanel")).toBeHidden();
+  await expect(page.locator("#pTop .clock")).toHaveText("5:00");
+  await page.goto("./");
+  await page.click("[data-go=tutor]");
+  await expect(practice).toBeChecked();
+  await learn.check();
+  await page.click("#mBtns button:not(.primary)");
+  await page.click("[data-go=tutor]");
+  await expect(practice).toBeChecked();
+  await learn.check();
+  await page.click("#mBtns .primary");
+  await expect(page.locator("#activeMode")).toHaveText("Aprender");
+  await expect(page.locator("#livePanel")).toBeVisible();
+  if (await page.locator("#menuBtn").isVisible()) await page.click("#menuBtn");
+  await page.locator("#mentorModes").getByText("Practicar").click();
+  await expect(page.locator("#activeMode")).toHaveText("Practicar");
+  await expect(page.locator("#hLabel")).toHaveText("Sin jugadas");
 });

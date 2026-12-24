@@ -1,5 +1,9 @@
 # ChaskiBoom-Lab
 
+## 0.13.0
+
+Entrenar con el tutor permite elegir Aprender o Practicar junto al color, el reloj y el nivel. El modo se guarda al comenzar para que cancelar la configuración no altere la preferencia anterior.
+
 ## 0.12.0
 
 El menú de CPU y entrenamiento permite cambiar entre Aprender, Practicar y Jugar. Las variantes se muestran en copias de la posición para evitar que una amenaza o defensa de ejemplo altere el historial y los relojes. Dos jugadores queda al final del bloque Jugar.
