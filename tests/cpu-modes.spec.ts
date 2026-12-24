@@ -9,6 +9,11 @@ async function mode(page: Page, name: string) {
     .getByRole("button", { name, exact: true, includeHidden: true });
   await choice.click();
   await expect(choice).toHaveAttribute("aria-pressed", "true");
+  if (name === "Jugar") await expect(page.locator("#tutorBadge")).toBeHidden();
+  else {
+    await expect(page.locator("#tutorBadge")).toBeVisible();
+    await expect(page.locator("#activeMode")).toHaveText(name);
+  }
 }
 async function move(page: Page, from: string, to: string) {
   for (const sq of [from, to]) await page.click("[data-sq=" + sq + "]");

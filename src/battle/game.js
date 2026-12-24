@@ -748,7 +748,9 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
     for (const button of modeButtons)
       button.setAttribute('aria-pressed', String(button.textContent === tutor.mode));
     $('liveVoiceLabel').hidden = !learning();
-    $('liveIdle').textContent = learning() ? 'Tocá una pieza para explorar una jugada.' : 'Practicar · Te aviso si una jugada puede costarte mucho.';
+    $('activeMode').textContent = tutor.mode;
+    $('liveSlot').classList.toggle('practice', tutor.mode === 'Practicar');
+    $('liveIdle').textContent = learning() ? 'Tocá una pieza para explorar una jugada.' : 'Practicá a tu ritmo. Te aviso si una jugada puede costarte mucho.';
     if (cpu) $('mentorBtn').setAttribute('aria-pressed',String(tutoring()));
     else $('mentorBtn').removeAttribute('aria-pressed');
     document.body.classList.toggle('tutoring',tutoring());
