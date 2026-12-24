@@ -8,6 +8,7 @@ import '@fontsource-variable/cinzel';
 import '@fontsource-variable/eb-garamond';
 import './battle.css';
 import markup from './board.html?raw';
+import { LiveTutor } from './LiveTutor';
 import { explain } from './coach';
 
 document.body.classList.add('mode2d');
@@ -16,7 +17,7 @@ const PIECE_SETS = Object.fromEntries(Array.from(document.querySelectorAll('#pse
   value, Object.fromEntries(['w','b'].flatMap(c => [...'kqrbnp'].map(t => [c+t,'./pieces/'+value+'/'+c+t.toUpperCase()+'.svg'])))
 ]));
 const SOUNDS = Object.fromEntries('castle check come deny lose move_b move_w prompt short_in_time win'.split(' ').map(k=>[k,'./sounds/'+k+'.mp3']));
-const BUILD = 'lab-0.9';
+const BUILD = 'lab-0.10.0';
 const $ = id => document.getElementById(id);
 const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','m'],b:['Alfil','m'],r:['Torre','f'],q:['Dama','f'],k:['Rey','m']}).map(([k,name])=>[k,{name}]));
   const sideAdj = (c, g) => (c === 'w' ? (g === 'f' ? 'blanca' : 'blanco') : (g === 'f' ? 'negra' : 'negro'));
@@ -156,6 +157,7 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
   function askConfirm(from, to) {
     const mv = chess.moves({ verbose: true }).find(m => m.from === from && m.to === to && (!m.promotion || m.promotion === 'q'));
     if (!mv) return;
+    stopLesson();
     pendingMove = { from, to };
     dragDrop = false;
     const tmp = new Chess(chess.fen()); tmp.move({ from, to, promotion: 'q' });
@@ -265,6 +267,11 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
   }
 
   function select(sq) {
+    if (tutoring() && !cpuTurn()) {
+      if (explaining) updateStatus();
+      stopLesson();
+      if (sq) tutor.suggest(chess.fen(), sq);
+    }
     selected = sq;
     targets = sq ? chess.moves({ square: sq, verbose: true }) : [];
     drawMarks();
@@ -590,8 +597,9 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
     });
   }
   function updateStatus(moving) {
+    syncTutorMenu();
     $('mentorBtn').hidden = !!online && !ended;
-    $('mentorBtn').disabled = busy;
+    $('mentorBtn').disabled = busy && !cpuGame();
     lockGameButtons();
     setDrawBtn();
     document.body.classList.toggle('corr', isCorr());
@@ -624,6 +632,64 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
   let flipped = false;
   const botColor = () => flipped ? opp(localColor) : localColor;   // el color que se ve abajo
   const cpuTurn = () => vsCpu && chess.turn() !== localColor;
+  const tutor = new LiveTutor(botColor);
+  const cpuGame = () => started && vsCpu && !online && !isOver();
+  const tutoring = () => cpuGame() && tutor.enabled.checked;
+  // Only commentary on a completed move pauses the clocks. Exploring
+  // destinations still counts as the player's own thinking time.
+  let explaining = false;
+  function stopLesson() {
+    if (explaining) clockLast = performance.now();
+    explaining = false;
+    tutor.clear();
+  }
+  function resumeCpu() {
+    if (cpuGame() && cpuTurn() && !busy && !viewPos && !explaining && modal.hidden) {
+      updateStatus();
+      cpuPlay(450);
+    }
+  }
+  function describeMove(before, move) {
+    hideArrows();
+    explaining = true;
+    caption('Pausa del tutor');
+    tutor.explain(before, move, localColor, () => {
+      stopLesson();
+      updateStatus();
+      resumeCpu();
+    });
+  }
+  function guidePosition() {
+    if (!tutoring() || busy || pendingMove) return;
+    hideArrows();
+    if (selected && !viewPos) return tutor.suggest(chess.fen(), selected);
+    const history = shownPos().history({verbose:true});
+    if (!history.length) return tutor.intro();
+    const prev = new Chess();
+    for (const m of history.slice(0,-1)) prev.move(m);
+    tutor.explain(prev.fen(), history.at(-1), localColor);
+  }
+  function syncTutorMenu() {
+    const cpu = cpuGame();
+    $('liveTutorLabel').hidden = !cpu;
+    $('liveVoiceLabel').hidden = !tutoring();
+    if (cpu) $('mentorBtn').setAttribute('aria-pressed',String(tutoring()));
+    else $('mentorBtn').removeAttribute('aria-pressed');
+    document.body.classList.toggle('tutoring',tutoring());
+  }
+  tutor.enabled.onchange = () => {
+    stopLesson();
+    syncTutorMenu();
+    layout();
+    if (tutoring()) {
+      tutor.activateAudio();
+      guidePosition();
+    } else {
+      if (!viewPos && !pendingMove) updateStatus();
+      resumeCpu();
+    }
+  };
+
   // contra la CPU o online, el jugador local solo mueve su color
   const notMyTurn = () => (vsCpu || !!online) && chess.turn() !== localColor;
   /* --- Fotos de la cuenta de Google (v1.56) ---
@@ -863,6 +929,7 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
     else openLobby();
   }));
   $('mentorBtn').addEventListener('click', () => {
+    if (cpuGame()) { tutor.enabled.click(); return; }
     if (busy || pendingMove || (online && !ended)) return;
     const moves = chess.history({verbose:true}).slice(0, viewPos ? viewPly : undefined);
     clockFlush();
@@ -932,6 +999,7 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
   let localTC = null;
   const warned = new Set();
   function resetGame(col) {
+    stopLesson();
     localTC = null;
     warned.clear();
     chess.reset(); selected = null; targets = []; lastMove = null; ended = null; viewPos = null; viewLast = null;
@@ -953,7 +1021,10 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
     started = true;
     clockLast = performance.now();
     updateStatus();
+    layout();
+    if (tutoring()) tutor.activateAudio();
     if (cpuTurn()) cpuPlay(600);
+    else guidePosition();
   }
 
   /* Reloj acumulado de cada jugador (todavía sin límite de tiempo).
@@ -969,7 +1040,8 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
                       return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + ss; };
   function clockFlush() {
     const now = performance.now(), dt = now - clockLast; clockLast = now;
-    if (!started || (busy && !cpuThinking) || isOver() || !modal.hidden || !$('loading').hidden) return;
+    if (!started || explaining || (busy && !cpuThinking) || isOver() || !modal.hidden || !$('loading').hidden) return;
+    if (viewPos && vsCpu && !online && cpuTurn() && !busy) return;
     const c = chess.turn();
     times[c] += dt;
     if (!online && localTC && times[c] >= localTC.base) {
@@ -1022,6 +1094,7 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
   }
   const RESULT_IMG = { win: "./battle/winner.webp", lose: "./battle/loser.webp", draw: "./battle/draw.webp" };   // retratos de los carteles de fin de partida
   function showModal(title, text, buttons, opt = {}) {
+    if (tutoring()) stopLesson();
     const old = modal.querySelector('.mLogo'); if (old) old.remove();
     const oldSide = modal.querySelector('.mSide'); if (oldSide) oldSide.remove();
     modal.querySelector('.card').classList.toggle('withImg', !!opt.img);
@@ -1113,7 +1186,12 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
       if (t < DUR) requestAnimationFrame(frame); else cv.remove();
     })(t0);
   }
-  function closeModal() { clockFlush(); modal.hidden = true; }
+  function closeModal() {
+    clockFlush();
+    modal.hidden = true;
+    // A confirmation dialog may have opened while the last line finished.
+    if (cpuGame() && cpuTurn()) queueMicrotask(resumeCpu);
+  }
 
   function checkEnd() {
     if (ended || !chess.game_over()) return;
@@ -1123,6 +1201,7 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
 
   function endGame(result, reason, opt = {}) {
     if (ended) return;
+    stopLesson();
     cancelConfirm(false);
     ended = { result, reason };
     if (online && !opt.remote) online.ref.child('result').transaction(cur => cur || { winner: result, reason });
@@ -1132,6 +1211,7 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
     updateStatus();
     caption('');
     refreshEndMarks();
+    layout();
     showResult();
   }
 
@@ -1342,6 +1422,7 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
   let viewPly = 0;
   function viewAt(n) {
     if (busy) return;
+    stopLesson();
     cancelConfirm(false);
     const h = chess.history({ verbose: true });
     n = Math.max(0, Math.min(h.length, n));
@@ -1358,14 +1439,18 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
     setClsMark(n && analysis && analysis.done ? h[n - 1].to : null, n && analysis && analysis.done ? analysis.cls[n - 1] : null);
     caption(n ? (analysis && analysis.done ? moveComment(n) : 'Revisando la jugada ' + n + ' de ' + h.length) : 'Posición inicial');
     updatePlayers(); updateHist();
+    guidePosition();
   }
   function goLive(silent) {
     if (!viewPos) return;
+    stopLesson();
     viewPos = null; viewLast = null;
     render2D();
     hideArrows(); hideBest(); setClsMark(null);
     if (!silent) updateStatus();
     updatePlayers(); updateHist();
+    if (cpuGame() && cpuTurn()) resumeCpu();
+    else guidePosition();
   }
   $('hFirst').addEventListener('click', () => viewAt(0));
   // de a una jugada, la revisión suena y se mueve como en la partida (los saltos «  » y el gráfico, en silencio)
@@ -1577,6 +1662,7 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
     const before = new Chess(chess.fen());
     const mv = chess.move({ from, to, promotion: opt.promo || 'q' });
     if (!mv) return;
+    stopLesson();
     if (!online && localTC) times[mv.color] -= localTC.inc;
     if (!opt.remote) sendMove(mv);
     busy = true;
@@ -1611,7 +1697,8 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
       }
       updateStatus(); render2D(); checkEnd();
       if (mv.captured) caption(nameOf(mv.piece, mv.color) + ' captura ' + lc(nameOf(mv.captured, opp(mv.color))));
-      afterMove();
+      if (tutoring() && !premove && !preSel) describeMove(before.fen(), mv);
+      else afterMove();
     }, drop && flights.length === 1 ? 30 : 370);
   }
   /* Correspondencia (2D): al entrar a la partida, o al volver a la página si el rival jugó mientras estaba oculta,
@@ -1667,6 +1754,7 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
   $('flipBtn').addEventListener('click', () => {
     if (busy || pendingMove || drag2) return;   // con una pieza en vuelo, por confirmar o arrastrándose, no
     setFlip(!flipped);
+    tutor.redraw();
     $('arrow2d').innerHTML = '';
     build2D(); render2D(); updatePlayers(); layout();
     if (bestArgs) showBest(bestArgs[0], bestArgs[1]);
@@ -2429,11 +2517,13 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
   }
 
   function startOnline(id, ref) {
+    stopLesson();
     leaveOnline();
     resetChat();
     closeModal(); lobby.hidden = true;
     history.replaceState(null, '', '#' + id);
     vsCpu = false;
+    syncTutorMenu();
     $('mcpu').setAttribute('aria-pressed', 'false'); $('mon').setAttribute('aria-pressed', 'true');
     const pres = db.ref('games/' + id + '/online/' + me);
     pres.set(true); pres.onDisconnect().remove();

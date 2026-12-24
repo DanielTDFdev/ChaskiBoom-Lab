@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/cinzel";
+import "@fontsource-variable/eb-garamond";
 import "./style.css";
 import { Play } from "./Play";
 import { Academy } from "./Academy";
