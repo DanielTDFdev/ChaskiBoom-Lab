@@ -1,5 +1,9 @@
 # ChaskiBoom-Lab
 
+## 0.13.0
+
+Verificar la selección inicial del modo de entrenamiento con lectores de pantalla en teléfonos físicos.
+
 ## 0.12.0
 
 Probar los cambios de modo y las variantes de defensa en dispositivos físicos con poca memoria, especialmente mientras se carga el motor de análisis.

@@ -13,6 +13,9 @@ import { steps } from "../visual";
 import { unlock } from "../storage";
 import { narrate } from "../voice";
 
+type AssistedMode = Exclude<Mode, "Jugar">;
+const modeKey = "chaskiboom-lab:1:cpu-mode";
+
 type Move = { from: Square; to: Square; promotion?: string };
 
 function preference(name: string, fallback: boolean) {
@@ -48,7 +51,7 @@ export class LiveTutor {
   // explícito del interruptor modifica la preferencia de la CPU.
   private preferred = this.enabled.checked;
 
-  private assisted: Mode = "Aprender";
+  private assisted: AssistedMode = "Aprender";
   private manual = false;
   private preview?: Arrow[];
 
@@ -56,29 +59,34 @@ export class LiveTutor {
     return this.enabled.checked ? this.assisted : "Jugar";
   }
 
+  get trainingMode(): AssistedMode {
+    return this.assisted;
+  }
+
+  private remember(mode: AssistedMode) {
+    this.assisted = mode;
+    try {
+      localStorage.setItem(modeKey, mode);
+    } catch {}
+  }
+
   setMode(mode: Mode) {
     if (mode === this.mode) return;
-    if (mode !== "Jugar") {
-      this.assisted = mode;
-      try {
-        localStorage.setItem("chaskiboom-lab:1:cpu-mode", mode);
-      } catch {}
-    }
+    if (mode !== "Jugar") this.remember(mode);
     this.enabled.checked = mode !== "Jugar";
     this.enabled.dispatchEvent(new Event("change"));
   }
 
-  prepare(training: boolean) {
-    try {
-      this.assisted =
-        localStorage.getItem("chaskiboom-lab:1:cpu-mode") === "Practicar"
-          ? "Practicar"
-          : "Aprender";
-    } catch {}
-    this.enabled.checked = training || this.preferred;
+  prepare(trainingMode?: AssistedMode) {
+    if (trainingMode) this.remember(trainingMode);
+    this.enabled.checked = !!trainingMode || this.preferred;
   }
 
   constructor(private orientation: () => Color) {
+    try {
+      if (localStorage.getItem(modeKey) === "Practicar")
+        this.assisted = "Practicar";
+    } catch {}
     this.enabled.addEventListener("change", () => {
       this.preferred = this.enabled.checked;
     });
