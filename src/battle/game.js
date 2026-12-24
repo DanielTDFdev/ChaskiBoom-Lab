@@ -8,6 +8,7 @@ import '@fontsource-variable/cinzel';
 import '@fontsource-variable/eb-garamond';
 import './battle.css';
 import markup from './board.html?raw';
+import { reviewMove } from './reviewMove';
 import { LiveTutor } from './LiveTutor';
 import { explain } from './coach';
 
@@ -17,7 +18,7 @@ const PIECE_SETS = Object.fromEntries(Array.from(document.querySelectorAll('#pse
   value, Object.fromEntries(['w','b'].flatMap(c => [...'kqrbnp'].map(t => [c+t,'./pieces/'+value+'/'+c+t.toUpperCase()+'.svg'])))
 ]));
 const SOUNDS = Object.fromEntries('castle check come deny lose move_b move_w prompt short_in_time win'.split(' ').map(k=>[k,'./sounds/'+k+'.mp3']));
-const BUILD = 'lab-0.10.0';
+const BUILD = 'lab-0.12.0';
 const $ = id => document.getElementById(id);
 const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','m'],b:['Alfil','m'],r:['Torre','f'],q:['Dama','f'],k:['Rey','m']}).map(([k,name])=>[k,{name}]));
   const sideAdj = (c, g) => (c === 'w' ? (g === 'f' ? 'blanca' : 'blanco') : (g === 'f' ? 'negra' : 'negro'));
@@ -76,7 +77,7 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
       else if (confirmPref) db.ref('users/' + me + '/prefs/confirm').set(true).catch(() => {});   // la del dispositivo pasa a la cuenta
     }).catch(() => {});
   }
-  const canPremove = () => started && !isOver() && ((vsCpu && !online) || isTimed()) && chess.turn() !== localColor;
+  const canPremove = () => started && !learning() && !isOver() && ((vsCpu && !online) || isTimed()) && chess.turn() !== localColor;
   // la posición actual como si movieras vos (para saber a dónde puede ir cada pieza)
   function premovePos() {
     const f = chess.fen().split(' ');
@@ -127,6 +128,7 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
     if (had) { if (msg) caption(msg); drawMarks(); }
   }
   function tapSquare(sq) {
+    if (review || tutor.stepOnBoard()) return;
     if (pendingMove) return;   // esperando que confirme la jugada
     if (premove) { clearPremove('Premove cancelado'); return; }
     if (canPremove()) {
@@ -267,7 +269,7 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
   }
 
   function select(sq) {
-    if (tutoring() && !cpuTurn()) {
+    if (learning() && !cpuTurn()) {
       if (explaining) updateStatus();
       stopLesson();
       if (sq) tutor.suggest(chess.fen(), sq);
@@ -434,7 +436,9 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
     // con reloj: si se te acabó el tiempo ya no podés jugar (se reclama la derrota)
     if (!opt.remote && isTimed() && timeoutResult(online.g)) { claimTimeout(online.id, online.g); caption('Se te acabó el tiempo'); select(null); return; }
     clockFlush();   // el tiempo hasta acá es del que mueve
-    if (!ended || opt.remote) return move2d(from, to, opt);
+    if (ended && !opt.remote) return;
+    if (tutoring() && !cpuTurn() && !opt.remote) return checkProposal(from, to, opt);
+    return move2d(from, to, opt);
   }
   function afterMove() {
     if (online) { pumpQueue(); if (!busy && !queue.length) tryPremove(); return; }
@@ -635,10 +639,77 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
   const tutor = new LiveTutor(botColor);
   const cpuGame = () => started && vsCpu && !online && !isOver();
   const tutoring = () => cpuGame() && tutor.enabled.checked;
-  // Only commentary on a completed move pauses the clocks. Exploring
-  // destinations still counts as the player's own thinking time.
+  const learning = () => tutoring() && tutor.mode === 'Aprender';
+  let review = null, preview = null;
+  const modeButtons = $('mentorModes').querySelectorAll('button');
+  for (const button of modeButtons) button.onclick = () => tutor.setMode(button.textContent);
+
+  // Antes de confirmar, el tablero muestra una copia. La posición real y
+  // el incremento de reloj sólo cambian cuando se llama a move2d.
+  async function checkProposal(from, to, opt) {
+    if (review) return;
+    const fen = chess.fen();
+    stopLesson();
+    selected = null; targets = [];
+    const request = review = new AbortController();
+    explaining = true;
+    hideArrows();
+    caption('Pausa del tutor');
+    $('moveReview').hidden = false;
+    $('reviewTabs').replaceChildren();
+    $('reviewText').textContent = 'Revisando tu jugada…';
+    $('commitMove').hidden = true;
+    $('rethink').onclick = () => { stopLesson(); updateStatus(); };
+    const play = () => {
+      if (request.signal.aborted || fen !== chess.fen()) return;
+      stopLesson();
+      move2d(from, to, opt);
+    };
+    $('commitMove').onclick = play;
+    render2D();
+    try {
+      const lines = await reviewMove(fen, from, to, tutor.mode, request.signal);
+      if (request.signal.aborted) return;
+      if (!lines.length) return play();
+      const show = line => {
+        if (request.signal.aborted) return;
+        preview = new Chess(line.fen);
+        render2D();
+        tutor.showPreview(line.arrows);
+        $('reviewText').textContent = line.text;
+        $('reviewText').scrollTop = 0;
+        for (const tab of $('reviewTabs').children)
+          tab.setAttribute('aria-pressed', String(tab.textContent === line.label));
+      };
+      for (const line of lines) {
+        const tab = document.createElement('button');
+        tab.textContent = line.label;
+        tab.onclick = () => show(line);
+        $('reviewTabs').append(tab);
+      }
+      $('commitMove').hidden = false;
+      show(lines[0]);
+    } catch {
+      if (request.signal.aborted) return;
+      $('reviewText').textContent = 'No pude analizar esta jugada. Podés jugarla igual o volver al tablero.';
+      $('commitMove').hidden = false;
+    }
+  }
+  window.addEventListener('keydown', e => {
+    if (review && e.key === 'Escape') $('rethink').click();
+  });
+  // El análisis y los comentarios pausan los relojes. Explorar
+  // destinos cuenta como tiempo de reflexión del jugador.
   let explaining = false;
   function stopLesson() {
+    if (review) {
+      review.abort();
+      review = preview = null;
+      $('moveReview').hidden = true;
+      $('reviewTabs').replaceChildren();
+      $('commitMove').onclick = $('rethink').onclick = null;
+      render2D();
+    }
     if (explaining) clockLast = performance.now();
     explaining = false;
     tutor.clear();
@@ -659,20 +730,27 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
       resumeCpu();
     });
   }
-  function guidePosition() {
-    if (!tutoring() || busy || pendingMove) return;
+  function guidePosition(pause = false) {
+    if (!learning() || busy || pendingMove || review) return;
     hideArrows();
     if (selected && !viewPos) return tutor.suggest(chess.fen(), selected);
     const history = shownPos().history({verbose:true});
     if (!history.length) return tutor.intro();
     const prev = new Chess();
     for (const m of history.slice(0,-1)) prev.move(m);
-    tutor.explain(prev.fen(), history.at(-1), localColor);
+    if (pause) describeMove(prev.fen(), history.at(-1));
+    else tutor.explain(prev.fen(), history.at(-1), localColor);
   }
   function syncTutorMenu() {
     const cpu = cpuGame();
     $('liveTutorLabel').hidden = !cpu;
-    $('liveVoiceLabel').hidden = !tutoring();
+    $('mentorModes').hidden = !cpu;
+    for (const button of modeButtons)
+      button.setAttribute('aria-pressed', String(button.textContent === tutor.mode));
+    $('liveVoiceLabel').hidden = !learning();
+    $('activeMode').textContent = tutor.mode;
+    $('liveSlot').classList.toggle('practice', tutor.mode === 'Practicar');
+    $('liveIdle').textContent = learning() ? 'Tocá una pieza para explorar una jugada.' : 'Practicá a tu ritmo. Te aviso si una jugada puede costarte mucho.';
     if (cpu) $('mentorBtn').setAttribute('aria-pressed',String(tutoring()));
     else $('mentorBtn').removeAttribute('aria-pressed');
     document.body.classList.toggle('tutoring',tutoring());
@@ -681,13 +759,15 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
     stopLesson();
     syncTutorMenu();
     layout();
-    if (tutoring()) {
-      tutor.activateAudio();
-      guidePosition();
-    } else {
-      if (!viewPos && !pendingMove) updateStatus();
-      resumeCpu();
+    if (!busy && !pendingMove) {
+      render2D();
+      if (!viewPos) updateStatus();
     }
+    if (learning()) {
+      tutor.activateAudio();
+      if (!cpuTurn() || viewPos) guidePosition();
+    }
+    resumeCpu();
   };
 
   // contra la CPU o online, el jugador local solo mueve su color
@@ -860,9 +940,9 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
     + '<button type="button" class="hCard" data-go="online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
     + '<span class="tx"><b>Online</b><span>Con tus amigos o por link</span></span><span class="nBadge" id="homeOnBadge" hidden></span></button>'
     + '<button type="button" class="hCard login" data-go="login" hidden><span class="gIco"></span><span class="tx"><b>Online</b><span>Iniciá sesión con Google</span></span></button>'
+    + '<button type="button" class="hCard" data-go="tutor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14"/></svg><span class="tx"><b>Entrenar con el tutor</b><span>Aprender, practicar y jugar</span></span></button>'
     + '<button type="button" class="hCard minor" data-go="two"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>'
     + '<span class="tx"><b>Dos jugadores</b><span>En este mismo dispositivo</span></span></button>'
-    + '<button type="button" class="hCard" data-go="tutor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14"/></svg><span class="tx"><b>Entrenar con el tutor</b><span>Contra la CPU con voz y flechas</span></span></button>'
     + '</div></fieldset><a class="academy-link" href="./?academia#cursos">Academia y progreso</a>';
   /* v1.73: la cuenta en la pantalla inicial. Sin sesión de Google: «Iniciar sesión» en lugar de Online. Con sesión: foto, apodo y
      @usuario arriba de las tarjetas (tocarlo abre «Tu cuenta») y «Cerrar sesión» (dos toques). */
@@ -1032,7 +1112,7 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
     clockLast = performance.now();
     updateStatus();
     layout();
-    if (tutoring()) tutor.activateAudio();
+    if (learning()) tutor.activateAudio();
     if (cpuTurn()) cpuPlay(600);
     else guidePosition();
   }
@@ -1104,7 +1184,7 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
   }
   const RESULT_IMG = { win: "./battle/winner.webp", lose: "./battle/loser.webp", draw: "./battle/draw.webp" };   // retratos de los carteles de fin de partida
   function showModal(title, text, buttons, opt = {}) {
-    if (tutoring()) stopLesson();
+    if (tutoring() && !(explaining && cpuTurn())) stopLesson();
     const old = modal.querySelector('.mLogo'); if (old) old.remove();
     const oldSide = modal.querySelector('.mSide'); if (oldSide) oldSide.remove();
     modal.querySelector('.card').classList.toggle('withImg', !!opt.img);
@@ -1432,11 +1512,11 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
   let viewPly = 0;
   function viewAt(n) {
     if (busy) return;
-    stopLesson();
-    cancelConfirm(false);
     const h = chess.history({ verbose: true });
     n = Math.max(0, Math.min(h.length, n));
     if (n === h.length) { goLive(); return; }
+    stopLesson();
+    cancelConfirm(false);
     const tmp = new Chess();
     for (let i = 0; i < n; i++) tmp.move(h[i]);
     viewPos = tmp; viewPly = n;
@@ -1459,7 +1539,8 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
     hideArrows(); hideBest(); setClsMark(null);
     if (!silent) updateStatus();
     updatePlayers(); updateHist();
-    if (cpuGame() && cpuTurn()) resumeCpu();
+    if (learning() && cpuTurn() && chess.history().length) guidePosition(true);
+    else if (cpuGame() && cpuTurn()) resumeCpu();
     else guidePosition();
   }
   $('hFirst').addEventListener('click', () => viewAt(0));
@@ -1560,6 +1641,7 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
      anotar premoves. Si se suelta en otro lado vuelve a su casilla y queda seleccionada. */
   let drag2 = null, dragDrop = false, dragEnded = false;
   function canDrag(sq) {
+    if (review || (explaining && cpuTurn())) return false;
     if (!started || viewPos || premove || pendingMove || isOver()) return false;
     if (canPremove()) { const P = premovePos(), pc = P && P.get(sq); return !!pc && pc.color === localColor; }
     if (busy || notMyTurn()) return false;
@@ -1615,7 +1697,8 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
   window.addEventListener('pointercancel', endDrag);
   function render2D(opt) {
     opt = opt || {};
-    const P = opt.pos || shownPos(), L = 'last' in opt ? opt.last : shownLast();
+    const P = opt.pos || preview || shownPos(), L = preview ? null : 'last' in opt ? opt.last : shownLast();
+    const hideTargets = cpuGame() && tutor.mode === 'Jugar';
     const chk = P.in_check() ? kingSquare2d(P, P.turn()) : null;
     board2d.querySelectorAll('.sq2').forEach(cell => {
       const sq = cell.dataset.sq, p = opt.hide && opt.hide.has(sq) ? null : P.get(sq);
@@ -1623,7 +1706,8 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
       cell.classList.toggle('sel', selected === sq);
       cell.classList.toggle('pre', preSel === sq || (!!premove && (premove.from === sq || premove.to === sq)));
       cell.classList.toggle('chk', chk === sq);
-      const m = targets.find(t => t.to === sq) || preTargets.find(t => t.to === sq);
+      const m = hideTargets ? null :
+        targets.find(t => t.to === sq) || preTargets.find(t => t.to === sq);
       let img = cell.querySelector('img.pc');
       if (!img) { img = document.createElement('img'); img.className = 'pc'; img.alt = ''; img.decoding = 'sync'; cell.prepend(img); }   // se la llevó una pieza en vuelo
       const src = p ? pieceImg(p.color, p.type) : '';
@@ -1707,7 +1791,7 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
       }
       updateStatus(); render2D(); checkEnd();
       if (mv.captured) caption(nameOf(mv.piece, mv.color) + ' captura ' + lc(nameOf(mv.captured, opp(mv.color))));
-      if (tutoring() && !premove && !preSel) describeMove(before.fen(), mv);
+      if (learning() && !premove && !preSel) describeMove(before.fen(), mv);
       else afterMove();
     }, drop && flights.length === 1 ? 30 : 370);
   }

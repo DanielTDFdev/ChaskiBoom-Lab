@@ -1,18 +1,33 @@
 <div id="board2d" hidden aria-label="Tablero 2D"><div id="liveArrows"></div><svg id="arrow2d" viewBox="0 0 8 8" aria-hidden="true"></svg><svg id="best2d" viewBox="0 0 8 8" aria-hidden="true"></svg><span id="clsMark" class="cls" hidden></span></div>
 <div class="top">
   <h1><img id="logo" src="./battle/logo.webp" alt="ChaskiBoom Battle Chess" width="480" height="414"></h1>
-  <p class="sub">© 2026 by Daniel Camargo · <span id="ver">Lab · 2D · v0.11.0</span></p>
+  <p class="sub">© 2026 by Daniel Camargo · <span id="ver">Lab · 2D · v0.12.0</span></p>
   <div id="status">Juegan las blancas</div>
   <p id="caption">Tocá una pieza blanca para moverla</p>
-  <div id="liveSlot"><section id="livePanel" aria-label="Tutor en partida" hidden>
+  <div id="liveSlot">
+    <div id="tutorBadge" role="status">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14"/></svg>
+      Tutoría <strong id="activeMode"></strong>
+    </div>
+    <section id="livePanel" aria-label="Tutor en partida" hidden>
     <div class="liveHeading"><img src="./battle/logo.webp" alt=""><strong id="liveTitle"></strong><span id="liveCount"></span></div>
     <p id="liveText" aria-live="polite"></p>
     <div class="liveControls">
+      <button id="liveBack" aria-label="Paso anterior" hidden>‹</button>
       <button id="liveRepeat">Repetir</button>
       <button id="liveSkip">Omitir</button>
       <button id="liveNext" class="primary">Siguiente</button>
     </div>
-  </section><div id="liveIdle">Tocá una pieza para explorar una jugada.</div></div>
+  </section>
+  <section id="moveReview" hidden aria-label="Revisar antes de jugar">
+    <div id="reviewTabs" class="seg" role="group" aria-label="Variantes"></div>
+    <p id="reviewText" role="status"></p>
+    <div class="liveControls">
+      <button id="rethink" class="primary">Pensarlo de nuevo</button>
+      <button id="commitMove">Jugar igual</button>
+    </div>
+  </section>
+  <div id="liveIdle">Tocá una pieza para explorar una jugada.</div></div>
 </div>
 <ol id="moves" hidden aria-label="Planilla de jugadas"></ol>
 <div class="bar">
@@ -53,6 +68,9 @@
   </section>
   <section class="mSec" aria-labelledby="msAjustes">
     <h4 id="msAjustes">Ajustes</h4>
+    <div id="mentorModes" class="seg" role="group" aria-label="Modo de partida" hidden>
+      <button>Aprender</button><button>Practicar</button><button>Jugar</button>
+    </div>
     <div class="mSw">
       <label class="chk sw" id="liveTutorLabel" hidden><span>Tutor en partida</span><input type="checkbox" role="switch" id="liveTutor"></label>
       <label class="chk sw" id="liveVoiceLabel" hidden><span>Voz del tutor</span><input type="checkbox" role="switch" id="liveVoice"></label>

@@ -633,11 +633,20 @@ body:has(#modal:not([hidden]) .home) #modal { background:radial-gradient(ellipse
 #liveSlot {display:none}
 .tutoring #liveSlot {
  display:grid; align-items:center; width:min(100%, 440px); min-width:0;
- height:126px; padding:7px 11px; pointer-events:auto; text-align:left;
+ --mode-color:#f2bc65; --mode-band:#48301e;
+ grid-template-rows:32px 1fr; overflow:hidden;
+ height:158px; padding:0 11px; pointer-events:auto; text-align:left;
  background:#221b28; border:1px solid #805b30; border-radius:6px;
  box-shadow:0 3px 14px #0003;
 }
-#livePanel:not([hidden]) + #liveIdle {display:none}
+#liveSlot.practice {--mode-color:#9edbcc; --mode-band:#1c3937; border-color:#518b7f}
+#tutorBadge {
+ display:flex;align-items:center;gap:8px;height:100%;margin:0 -11px;padding:0 11px;
+ background:var(--mode-band);color:var(--mode-color);font:700 15px var(--display);
+ letter-spacing:.04em;
+}
+#activeMode {margin-left:auto;background:var(--mode-color);color:#20171b;
+ font:700 16px/1.2 var(--body);letter-spacing:0;padding:1px 10px;border-radius:4px}
 #liveIdle {text-align:center; color:var(--muted); font-size:17px}
 #livePanel {display:grid; gap:4px; min-width:0}
 .liveHeading,.liveControls {display:flex; align-items:center; gap:6px}
@@ -655,9 +664,23 @@ body:has(#modal:not([hidden]) .home) #modal { background:radial-gradient(ellipse
 #liveArrows .guide-attack {color:#fa394c}
 #liveArrows .guide-cover {color:#247cf1}
 .tutoring .top .sub {display:none}
-body.wide.tutoring .top h1 img {height:clamp(54px,calc(100dvh - 735px),145px)}
 @media(max-height:700px){
   body.tutoring .top h1 {display:none}
   body.tutoring .top {padding-block:4px;gap:2px}
   body.tutoring #caption {display:none}
+}
+
+#mentorModes, #reviewTabs {display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:100%}
+#mentorModes button, #reviewTabs button {font:600 16px var(--body);padding:6px 2px}
+#reviewTabs button {padding:2px;font-size:15px}
+#reviewTabs:empty {display:none}
+#liveSlot:has(section:not([hidden])) #liveIdle {display:none}
+#moveReview {min-width:0;display:grid;gap:4px}
+#reviewText {margin:0;font:500 16px/1.12 var(--body);height:3.36em;overflow:auto}
+#moveReview .liveControls {justify-content:space-between}
+#liveBack {min-width:28px}
+#liveSlot .liveControls button {padding-inline:6px}
+body.wide.tutoring .top h1 img {height:clamp(40px,calc(100dvh - 805px),145px)}
+@media (max-height:720px) {
+  body.wide.tutoring .top h1 {display:none}
 }

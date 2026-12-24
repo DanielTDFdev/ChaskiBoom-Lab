@@ -1,5 +1,9 @@
 # ChaskiBoom-Lab
 
+## 0.12.0
+
+El menú de CPU y entrenamiento permite cambiar entre Aprender, Practicar y Jugar. Las variantes se muestran en copias de la posición para evitar que una amenaza o defensa de ejemplo altere el historial y los relojes. Dos jugadores queda al final del bloque Jugar.
+
 ## 0.11.0
 
 Entrenar con el tutor y el enlace `?tutor` abren la configuración y la partida de la CPU con la ayuda encendida. Así comparten el tablero, el menú, los relojes, los sonidos y los 25 sets. Academia y progreso queda accesible desde la portada y mantiene los datos locales.

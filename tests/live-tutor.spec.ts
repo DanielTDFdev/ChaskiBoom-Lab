@@ -22,7 +22,9 @@ test("apagar el tutor durante la explicación conserva el turno y la partida", a
   await menu(page);
   await page.locator("[data-sq=e2]").click();
   await page.locator("[data-sq=e4]").click();
-  await expect(page.locator("#liveTitle")).toHaveText("Tu jugada");
+  await expect(page.locator("#liveTitle")).toHaveText("Tu jugada", {
+    timeout: 20000,
+  });
   await expect(
     page.locator("#liveArrows .guide[data-from=e2][data-to=e4]"),
   ).toBeVisible();

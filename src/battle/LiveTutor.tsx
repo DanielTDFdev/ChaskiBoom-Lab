@@ -2,7 +2,13 @@ import { createRoot } from "react-dom/client";
 import { Chess, type Color, type Square } from "chess.js";
 import { Arrows } from "../Arrows";
 import { opening } from "../guides";
-import { annotate, selection, type Phrase } from "../mentor";
+import {
+  annotate,
+  selection,
+  type Phrase,
+  type Arrow,
+  type Mode,
+} from "../mentor";
 import { steps } from "../visual";
 import { unlock } from "../storage";
 import { narrate } from "../voice";
@@ -42,7 +48,33 @@ export class LiveTutor {
   // explícito del interruptor modifica la preferencia de la CPU.
   private preferred = this.enabled.checked;
 
+  private assisted: Mode = "Aprender";
+  private manual = false;
+  private preview?: Arrow[];
+
+  get mode(): Mode {
+    return this.enabled.checked ? this.assisted : "Jugar";
+  }
+
+  setMode(mode: Mode) {
+    if (mode === this.mode) return;
+    if (mode !== "Jugar") {
+      this.assisted = mode;
+      try {
+        localStorage.setItem("chaskiboom-lab:1:cpu-mode", mode);
+      } catch {}
+    }
+    this.enabled.checked = mode !== "Jugar";
+    this.enabled.dispatchEvent(new Event("change"));
+  }
+
   prepare(training: boolean) {
+    try {
+      this.assisted =
+        localStorage.getItem("chaskiboom-lab:1:cpu-mode") === "Practicar"
+          ? "Practicar"
+          : "Aprender";
+    } catch {}
     this.enabled.checked = training || this.preferred;
   }
 
@@ -50,6 +82,12 @@ export class LiveTutor {
     this.enabled.addEventListener("change", () => {
       this.preferred = this.enabled.checked;
     });
+    document.getElementById("liveBack")!.onclick = () => {
+      if (this.index > 0) {
+        this.index--;
+        this.read();
+      }
+    };
     document.getElementById("liveRepeat")!.onclick = () => {
       this.activateAudio();
       this.index = 0;
@@ -76,6 +114,8 @@ export class LiveTutor {
 
   clear() {
     this.stop();
+    this.manual = false;
+    this.preview = undefined;
     this.pages = [];
     this.done = undefined;
     this.layer.render(null);
@@ -94,13 +134,25 @@ export class LiveTutor {
     this.read();
   }
 
+  showPreview(arrows: Arrow[]) {
+    this.preview = arrows;
+    this.redraw();
+  }
+
+  stepOnBoard() {
+    if (!this.manual) return false;
+    if (this.index + 1 < this.pages.length) this.advance();
+    return true;
+  }
+
   redraw() {
     const arrow = this.pages[this.index]?.arrow;
+    const arrows = this.preview ?? (arrow ? [arrow] : []);
     const white = this.orientation() === "w";
     this.layer.render(
-      arrow ? (
+      arrows.length ? (
         <Arrows
-          arrows={[arrow]}
+          arrows={arrows}
           coord={(square) => {
             const file = square.charCodeAt(0) - 97,
               rank = Number(square[1]) - 1;
@@ -120,12 +172,19 @@ export class LiveTutor {
     document.getElementById("liveText")!.textContent = current.text;
     document.getElementById("liveCount")!.textContent =
       this.index + 1 + " / " + this.pages.length;
-    document.getElementById("liveNext")!.textContent = next
-      ? "Siguiente"
-      : "Listo";
-    document.getElementById("liveSkip")!.hidden = !next;
+    document.getElementById("liveBack")!.hidden =
+      !this.manual || this.index === 0;
+    document.getElementById("liveNext")!.textContent = this.manual
+      ? next
+        ? "Continuar"
+        : "Dar turno al rival"
+      : next
+        ? "Siguiente"
+        : "Listo";
+    document.getElementById("liveSkip")!.hidden = !next || this.manual;
+    document.getElementById("liveText")!.scrollTop = 0;
     const schedule = (ms: number) => {
-      if (generation !== this.generation) return;
+      if (this.manual || generation !== this.generation) return;
       this.timer = window.setTimeout(() => {
         if (generation === this.generation) this.advance();
       }, ms);
@@ -141,11 +200,17 @@ export class LiveTutor {
     } else silent();
   }
 
-  private show(title: string, pages: Phrase[], done?: () => void) {
+  private show(
+    title: string,
+    pages: Phrase[],
+    done?: () => void,
+    manual = false,
+  ) {
     this.clear();
     this.index = 0;
     this.pages = pages;
     this.done = done;
+    this.manual = manual;
     document.getElementById("liveTitle")!.textContent = title;
     this.panel.hidden = false;
     this.read();
@@ -176,6 +241,7 @@ export class LiveTutor {
       played.color === player ? "Tu jugada" : "Jugada de la CPU",
       steps(annotate(played, player).phrases),
       done,
+      !!done && played.color === player,
     );
   }
 }
