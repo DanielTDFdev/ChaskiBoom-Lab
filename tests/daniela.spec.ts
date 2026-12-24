@@ -31,7 +31,7 @@ test("Daniela reproduce una grabación y permite recuperar la voz anterior", asy
       return start.apply(this, args);
     };
   });
-  await page.goto("./?tutor");
+  await page.goto("./?academia");
   await page.getByLabel("Configuración").click();
   await expect(page.getByLabel("Muestra de Daniela")).toBeVisible();
   expect(pack).toBe(false);
@@ -54,7 +54,7 @@ test("Daniela reproduce una grabación y permite recuperar la voz anterior", asy
 test("Daniela viene activa y recuerda si se elige la voz del dispositivo", async ({
   page,
 }) => {
-  await page.goto("./?tutor");
+  await page.goto("./?academia");
   await page.getByLabel("Configuración").click();
   await expect(page.locator(".daniela small")).toContainText(
     "Daniela está activa",
@@ -99,7 +99,7 @@ test("al repetir el enroque se escucha a Daniela con cada flecha en su turno", a
       return start.apply(this, args);
     };
   });
-  await page.goto("./?tutor");
+  await page.goto("./?academia");
   await page.locator(".own .repeat-voice").click();
   await expect
     .poll(

@@ -4,7 +4,7 @@ const { version } = pkg;
 test("la versión cargada se ve junto al logo y en Configuración", async ({
   page,
 }) => {
-  await page.goto("./?tutor");
+  await page.goto("./?academia");
   const label = page.locator(".wordmark .version");
   await expect(label).toHaveText("v" + version);
   await expect(label).toBeInViewport({ ratio: 0.99 });

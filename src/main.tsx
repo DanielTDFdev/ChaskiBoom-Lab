@@ -46,7 +46,7 @@ function App() {
   const [set, selectSet] = useSaved("pieces", "merida");
   const [light, theme] = useSaved("light", false),
     [audio, sound] = useSaved("audio", true);
-  const [tab, go] = useState(0),
+  const [tab, go] = useState(location.hash === "#cursos" ? 1 : 0),
     [modal, open] = useState(""),
     [draft, edit] = useState(match);
   const titles = ["Partida", "Academia", "Progreso"];

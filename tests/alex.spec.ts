@@ -11,7 +11,7 @@ test("la muestra no carga el modelo y un fallo conserva la voz anterior", async 
   page.on("request", (req) => {
     if (req.url().includes("/alex-v1/")) loads++;
   });
-  await page.goto("./?tutor");
+  await page.goto("./?academia");
   await page.getByLabel("Configuración").click();
   await expect(page.locator(".alex audio")).toHaveAttribute(
     "src",
@@ -52,7 +52,7 @@ test("Alex genera audio en el dispositivo y se puede desactivar", async ({
       return start.apply(this, args);
     };
   });
-  await page.goto("./?tutor");
+  await page.goto("./?academia");
   await page.getByLabel("Configuración").click();
   await page.getByText(/Usar a Alex/).click();
   await expect(page.locator(".alex small")).toContainText("Alex está activo", {
@@ -87,7 +87,7 @@ test("Alex enlaza las frases del avance del peón sin esperar dos segundos", asy
       return start.apply(this, args);
     };
   });
-  await page.goto("./?tutor");
+  await page.goto("./?academia");
   await page.locator("[data-square=e2]").click();
   await page.locator("[data-square=e4]").click();
   await page.locator("body[data-gap]").waitFor({ timeout: 40000 });

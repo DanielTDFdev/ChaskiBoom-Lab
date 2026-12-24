@@ -4,7 +4,7 @@ test("las casillas conservan su tamaño al seleccionar y arrastrar", async ({
   page,
   hasTouch,
 }) => {
-  await page.goto("./?tutor");
+  await page.goto("./?academia");
   const pawn = page.locator('[data-square="e2"]');
   await pawn.waitFor();
   await page.evaluate(() => document.fonts.ready);
@@ -48,7 +48,7 @@ test("el indicador de captura no deforma la fila en el tema claro", async ({
       }),
     );
   });
-  await page.goto("./?tutor");
+  await page.goto("./?academia");
   const target = page.locator('[data-square="d5"]');
   await target.waitFor();
   await page.evaluate(() => document.fonts.ready);

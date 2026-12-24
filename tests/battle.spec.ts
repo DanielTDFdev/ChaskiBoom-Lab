@@ -19,7 +19,8 @@ test("la portada, el menú y el tutor comparten los 25 sets", async ({
     "src",
     "./pieces/pixel/wN.svg",
   );
-  await page.locator("[data-go=tutor]").click();
+  await page.locator(".academy-link").click();
+  await page.getByRole("button", { name: "Partida", exact: true }).click();
   await expect(page.locator("[data-square=e2] img")).toHaveAttribute(
     "src",
     "./pieces/pixel/wP.svg",
@@ -98,4 +99,54 @@ test("online presenta el acceso con Google y rechaza códigos ajenos", async ({
   await page.goto("./#abcdef");
   await page.reload();
   await expect(page.locator("#mTitle")).toHaveText("Enlace incorrecto");
+});
+
+test("Entrenar usa la misma configuración y tablero de CPU con el tutor encendido", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.selectOption("#homeSets", "pixel");
+  await page.click("[data-go=cpu]");
+  const settings = await page.locator("#modal").innerText();
+  await page.click("#mBtns button:not(.primary)");
+  await page.click("[data-go=tutor]");
+  expect(await page.locator("#modal").innerText()).toBe(settings);
+  await page.click("[data-c=w]");
+  await page.selectOption(".lab-time select", "3+2");
+  await page.click("#mBtns .primary");
+  await expect(page.locator("#livePanel")).toBeVisible();
+  await expect(page.locator(".sq2")).toHaveCount(64);
+  await expect(page.locator("#pTop .clock")).toHaveText("3:00");
+  if (await page.locator("#menuBtn").isVisible()) await page.click("#menuBtn");
+  await expect(page.locator("#liveTutor")).toBeChecked();
+  await expect(page.locator("#sound")).toBeChecked();
+  await page.uncheck("#sound");
+  await expect(page.locator("#pset")).toHaveValue("pixel");
+  await page.selectOption("#pset", "fantasy");
+  await expect(page.locator("[data-sq=e2] img")).toHaveAttribute(
+    "src",
+    "./pieces/fantasy/wP.svg",
+  );
+  await page.goto("./");
+  await page.click("[data-go=cpu]");
+  await page.click("#mBtns .primary");
+  await expect(page.locator("#liveTutor")).not.toBeChecked();
+  await expect(page.locator("#sound")).not.toBeChecked();
+});
+
+test("el enlace de entrenamiento abre la CPU y permite cancelar", async ({
+  page,
+}) => {
+  await page.goto("./?tutor");
+  await page.click("#mBtns button:not(.primary)");
+  await expect(page.locator("[data-go=tutor]")).toBeVisible();
+  await expect(page).not.toHaveURL(/tutor/);
+  await page.goto("./?tutor");
+  await page.click("[data-c=w]");
+  await page.click("#mBtns .primary");
+  await expect(page.locator("#mentorBtn")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator("#liveArrows .guide").first()).toBeVisible();
 });

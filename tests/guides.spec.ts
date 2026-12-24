@@ -14,7 +14,7 @@ async function start(page: Page, moves: string[] = []) {
         }),
       );
   }, moves);
-  await page.goto("./?tutor");
+  await page.goto("./?academia");
 }
 test("flechas de selección, demostración, vista girada y modos sin ayuda", async ({
   page,

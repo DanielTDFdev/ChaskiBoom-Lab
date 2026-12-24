@@ -612,7 +612,7 @@
 #modal .card { margin-block:auto; }
 .lab-time { display:flex; align-items:center; justify-content:center; gap:12px; margin:16px auto; color:var(--ink); }
 .lab-time select { font: 600 16px var(--body); background:#19141d; border:1px solid #73573a; border-radius:7px; padding:6px; color:var(--torch); }
-.home .lab-label { font:600 12px var(--display); letter-spacing:.13em; color:var(--muted); text-align:center; }
+.home .academy-link { display:block; font:600 15px var(--display); color:var(--torch); text-align:center; text-underline-offset:3px; }
 @media(max-width:480px){
  .hist button { min-width:27px; padding-inline:4px }
  #hLabel { font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }

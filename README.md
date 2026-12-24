@@ -4,12 +4,13 @@ Laboratorio de ajedrez 2D. El tablero, las piezas, los sonidos de jugada y los e
 
 ## [Jugar en GitHub Pages](https://danieltdfdev.github.io/ChaskiBoom-Lab/)
 
-En la portada elegí **Set de piezas** para ver los caballos de cada uno de los 25 estilos. También podés cambiarlo en **Menú → Piezas** durante la partida y en **Configuración → Piezas 2D** en el tutor.
+En la portada elegí **Set de piezas** para ver los caballos de cada uno de los 25 estilos. También podés cambiarlo en **Menú → Piezas** durante la partida y en **Configuración → Piezas 2D** en la Academia.
 
 - **Contra la CPU** ofrece seis niveles y elección de color. **Dos jugadores** permite compartir el dispositivo. En ambos modos podés elegir un cronómetro sin límite o una cuenta regresiva de 3+0, 3+2, 5+0, 10+0, 10+5 o 15+10. En 3+2 cada jugador dispone de tres minutos y suma dos segundos por jugada. Los relojes locales se detienen durante animaciones y diálogos. En dos jugadores, pulsá **Tutor** para explicar la última jugada de la posición que estás viendo.
 - En la partida contra la CPU, activá **Menú → Tutor en partida** o tocá **Tutor**. Empieza apagado y recuerda tu elección. **Voz del tutor** permite silenciar la narración sin quitar las flechas. Mientras se explica una jugada terminada, los dos relojes se pausan. Podés repetir, avanzar u omitir la explicación. Cuando elegís una pieza para explorar destinos, tu reloj sigue corriendo. Si apagás el tutor, la partida continúa desde la misma posición.
 - **Online** requiere conexión y acceso con Google. Elegí **Nueva partida**, seleccioná Blitz, Rápida o Por días y creá un enlace o invitá a un amigo. La invitación dura 24 horas. El blanco inicia la partida. En las partidas con reloj cada jugador tiene 30 segundos para hacer su primera jugada. La cuenta regresiva normal empieza después de esas dos jugadas. El tiempo online sigue corriendo si salís del tablero. El tutor se habilita al terminar para revisar las jugadas.
-- **[Entrenar con el tutor](https://danieltdfdev.github.io/ChaskiBoom-Lab/?tutor)** conserva la partida asistida, la voz, la academia y el progreso del laboratorio. Los cronómetros miden el tiempo de reflexión en la sesión actual y se pausan durante las explicaciones guiadas. Tocá el logo para volver al inicio.
+- **[Entrenar con el tutor](https://danieltdfdev.github.io/ChaskiBoom-Lab/?tutor)** abre la configuración de la CPU. Elegí nivel, color y reloj. Al comenzar, el tutor ya está activo en el mismo tablero, con los mismos sonidos, menú y 25 sets. Entrar a entrenar mantiene la preferencia del modo CPU normal. Cambiar el interruptor manualmente guarda la nueva elección.
+- **[Academia y progreso](https://danieltdfdev.github.io/ChaskiBoom-Lab/?academia#cursos)** conserva los cursos y el historial. En la pestaña **Partida** podés retomar la partida asistida guardada en versiones anteriores.
 
 ### Datos online
 
@@ -26,7 +27,7 @@ npm run dev
 
 Abrí la dirección que imprime Vite. Tocá una pieza y su destino o arrastrala. Elegí **Nueva partida** para cambiar color y dificultad.
 
-## Modos del tutor
+## Modos de la pestaña Partida de Academia
 
 - **Aprender** se activa al empezar por primera vez y al recuperar partidas de la versión anterior. Tocá una pieza para explorar un destino legal. Después de cada jugada tuya, el rival espera. Tocá **Continuar** para avanzar una explicación por vez. En el último paso, el mismo botón dice **Dar turno al rival**. Solo entonces, al tocarlo, responde el rival. La pausa se conserva al recargar. Si jugás con negras, las blancas abren automáticamente. Cada paso muestra una frase y señala una casilla. También podés avanzar tocando el tablero durante la pausa, sin darle el turno al rival. La flecha hacia atrás repite el paso anterior. En tu turno, el tablero queda libre para jugar.
 - **Practicar** explica qué podría pasar en palabras cotidianas, sin puntajes ni códigos de jugadas. Cuando aparece **Ver la amenaza**, podés explorar la respuesta en el tablero sin cambiar la partida. Con **Ver cómo defenderme** podés ver una respuesta y por qué sirve. Si ya sería mate, el tutor busca cómo evitarlo antes. Si no encuentra una defensa clara, te lo avisa.

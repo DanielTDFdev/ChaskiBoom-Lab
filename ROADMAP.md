@@ -1,5 +1,9 @@
 # ChaskiBoom-Lab
 
+## 0.11.0
+
+Comprobar en teléfonos físicos el cambio de piezas, los controles de audio y el reloj desde ambos accesos al tablero de la CPU.
+
 ## 0.10.0
 
 Verificar la narración del tutor y la legibilidad de las flechas en teléfonos físicos, con ambos colores y distintos tamaños de pantalla.
