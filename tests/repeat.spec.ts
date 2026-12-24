@@ -50,7 +50,7 @@ async function loadGame(page: Page, moves: string[], voice = true) {
     },
     { moves, voice },
   );
-  await page.goto("./?tutor");
+  await page.goto("./?academia");
 }
 const words = (p: Page) =>
   p.evaluate(() => JSON.parse(document.body.dataset.voice ?? "[]") as string[]);

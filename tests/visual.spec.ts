@@ -14,7 +14,7 @@ test("la voz automática antigua no se reactiva al jugar ni al pedir ayuda", asy
     if (/daniela-v\d+.bin|alex-worker|speech-worker/.test(r.url()))
       downloads.push(r.url());
   });
-  await page.goto("./?tutor");
+  await page.goto("./?academia");
   await page.locator(".show-me").click();
   await expect(page.locator("[data-demo=focus]")).toBeVisible({
     timeout: 15000,

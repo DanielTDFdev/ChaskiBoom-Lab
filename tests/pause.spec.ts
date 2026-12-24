@@ -9,7 +9,7 @@ async function openPawn(page: Page) {
 test("Aprender espera con la explicación y las flechas aun al recargar", async ({
   page,
 }) => {
-  await page.goto("./?tutor");
+  await page.goto("./?academia");
   await expect(page.locator(".wordmark")).toContainText("ChaskiBoom-Lab");
   await expect(page.locator(".wordmark small")).toContainText("BattleChess 2D");
   await expect(next(page)).toHaveCount(0);
@@ -44,7 +44,7 @@ for (const mode of ["Practicar", "Jugar"]) {
   test(
     mode + " responde automáticamente al salir de la pausa",
     async ({ page }) => {
-      await page.goto("./?tutor");
+      await page.goto("./?academia");
       await openPawn(page);
       await expect(next(page)).toBeVisible({ timeout: 15000 });
       await page.getByRole("button", { name: mode, exact: true }).click();
@@ -70,7 +70,7 @@ test("una jugada que termina la partida no deja al rival en pausa", async ({
       }),
     ),
   );
-  await page.goto("./?tutor");
+  await page.goto("./?academia");
   await page.locator("[data-square=d8]").click();
   await page.locator("[data-square=h4]").click();
   await expect(page.locator(".intro")).toContainText("Jaque mate");
@@ -80,7 +80,7 @@ test("una jugada que termina la partida no deja al rival en pausa", async ({
 test("un único botón recorre la explicación y solo el último toque le da el turno al rival", async ({
   page,
 }) => {
-  await page.goto("./?tutor");
+  await page.goto("./?academia");
   await openPawn(page);
   const action = next(page);
   await expect(action).toHaveText("Continuar", { timeout: 15000 });
@@ -119,7 +119,7 @@ test("← y → revisan el historial sin alterar la partida ni liberar al rival"
       }),
     ),
   );
-  await page.goto("./?tutor");
+  await page.goto("./?academia");
   const current = page.locator(".row button.active");
   await expect(next(page)).toBeVisible();
   const saved = () =>

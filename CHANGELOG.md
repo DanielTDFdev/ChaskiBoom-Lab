@@ -1,5 +1,9 @@
 # ChaskiBoom-Lab
 
+## 0.11.0
+
+Entrenar con el tutor y el enlace `?tutor` abren la configuración y la partida de la CPU con la ayuda encendida. Así comparten el tablero, el menú, los relojes, los sonidos y los 25 sets. Academia y progreso queda accesible desde la portada y mantiene los datos locales.
+
 ## 0.10.0
 
 El tutor explica las jugadas de ambos colores con voz y flechas en el tablero contra la CPU. Podés apagarlo desde el menú sin reiniciar la partida. El entrenamiento adopta el escudo, las tipografías y los marcos de la portada para mantener la identidad del juego.

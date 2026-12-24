@@ -38,7 +38,18 @@ export class LiveTutor {
   private generation = 0;
   private done?: () => void;
 
+  // Entrenar enciende la ayuda sólo para esta partida. Sólo un cambio
+  // explícito del interruptor modifica la preferencia de la CPU.
+  private preferred = this.enabled.checked;
+
+  prepare(training: boolean) {
+    this.enabled.checked = training || this.preferred;
+  }
+
   constructor(private orientation: () => Color) {
+    this.enabled.addEventListener("change", () => {
+      this.preferred = this.enabled.checked;
+    });
     document.getElementById("liveRepeat")!.onclick = () => {
       this.activateAudio();
       this.index = 0;

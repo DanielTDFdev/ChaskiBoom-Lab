@@ -11,7 +11,7 @@ test("una sola ayuda muestra la secuencia en el tablero y restaura la partida", 
   page,
 }) => {
   test.setTimeout(50000);
-  await page.goto("./?tutor");
+  await page.goto("./?academia");
   await page.waitForFunction(
     () => localStorage.getItem("chaskiboom-lab:1:game") !== null,
   );
@@ -67,7 +67,7 @@ test("una sola ayuda muestra la secuencia en el tablero y restaura la partida", 
 test("se puede interrumpir y jugar sin agregar movimientos del ejemplo", async ({
   page,
 }) => {
-  await page.goto("./?tutor");
+  await page.goto("./?academia");
   await help(page).click();
   await page
     .locator("[data-demo=focus] [data-square=a4]")

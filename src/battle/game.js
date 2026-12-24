@@ -862,8 +862,8 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
     + '<button type="button" class="hCard login" data-go="login" hidden><span class="gIco"></span><span class="tx"><b>Online</b><span>Iniciá sesión con Google</span></span></button>'
     + '<button type="button" class="hCard minor" data-go="two"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>'
     + '<span class="tx"><b>Dos jugadores</b><span>En este mismo dispositivo</span></span></button>'
-    + '<button type="button" class="hCard" data-go="tutor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14"/></svg><span class="tx"><b>Entrenar con el tutor</b><span>Aprender, practicar y academia</span></span></button>'
-    + '</div></fieldset><div class="lab-label">ChaskiBoom-Lab · 2D</div>';
+    + '<button type="button" class="hCard" data-go="tutor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14"/></svg><span class="tx"><b>Entrenar con el tutor</b><span>Contra la CPU con voz y flechas</span></span></button>'
+    + '</div></fieldset><a class="academy-link" href="./?academia#cursos">Academia y progreso</a>';
   /* v1.73: la cuenta en la pantalla inicial. Sin sesión de Google: «Iniciar sesión» en lugar de Online. Con sesión: foto, apodo y
      @usuario arriba de las tarjetas (tocarlo abre «Tu cuenta») y «Cerrar sesión» (dos toques). */
   const hAcct = document.createElement('div');
@@ -921,10 +921,9 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
   }
   homeEl.querySelectorAll('.hCard').forEach(b => b.addEventListener('click', () => {
     const go = b.dataset.go;
-    if (go === 'tutor') { location.assign('./?tutor'); return; }
     if (go === 'login') { homeLogin(); return; }   // la pantalla queda abierta mientras está la ventana de Google
     closeModal();
-    if (go === 'cpu') { setMode(true); drawColors(chooseMode); }
+    if (go === 'cpu' || go === 'tutor') setupCpu(go === 'tutor');
     else if (go === 'two') { setMode(false); drawColors(chooseMode); }
     else openLobby();
   }));
@@ -940,6 +939,11 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
     ]);
   });
   function chooseMode() {
+    const url = new URL(location.href);
+    if (url.searchParams.has('tutor')) {
+      url.searchParams.delete('tutor');
+      history.replaceState(null, '', url);
+    }
     showModal('ChaskiBoom Battle Chess', '', [], { logo: true, node: homeEl });
     homeAcct();
     updatePending();
@@ -952,7 +956,11 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
   // contra la CPU se elige el color: blancas, al azar o negras (se recuerda la elección)
   let colorPref = 'r';
   try { const c = localStorage.getItem('chaskiboom-lab.color'); if (c === 'w' || c === 'b' || c === 'r') colorPref = c; } catch (_) {}
-  function drawColors(onCancel) {
+  function setupCpu(training) {
+    setMode(true);
+    drawColors(chooseMode, training);
+  }
+  function drawColors(onCancel, training = false) {
     let col = colorPref === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : colorPref;
     const prevLevel = cpuLevel;
     // Cartel de inicio: lo toca quien juega con blancas (contra la CPU, siempre el jugador local)
@@ -989,7 +997,9 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
     clock.append(options);
     settings.append(clock);
     showModal('Nueva partida', message(), [
-      { label: 'Comenzar', primary: true, onClick: () => { resetGame(col);
+      { label: 'Comenzar', primary: true, onClick: () => {
+        if (vsCpu) tutor.prepare(training);
+        resetGame(col);
         try { localStorage.setItem('chaskiboom-lab.clock', options.value); } catch {}
         localTC = options.value ? modeData(options.value).tc : null;
         startGame(); } },
@@ -1495,7 +1505,7 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
   const homeSets = $('pset').cloneNode(true);
   homeSets.id = 'homeSets';
   setPicker.append(homeSets);
-  homeEl.querySelector('.lab-label').before(setPicker);
+  homeEl.querySelector('.academy-link').before(setPicker);
   const syncSets = () => {
     $('pset').value = homeSets.value = pieceSet;
     setPicker.querySelectorAll('img').forEach((img,i)=> img.src = pieceImg(i ? 'b' : 'w','n'));
@@ -3978,6 +3988,8 @@ const PIECES = Object.fromEntries(Object.entries({p:['Peón','m'],n:['Caballo','
   $('loading').hidden = true;
   drawMarks(); updateHist(); updateStatus(); layout();
   const code = location.hash.slice(1);
-  if (code && HAS_FB) enterOnline(code); else chooseMode();
+  if (code && HAS_FB) enterOnline(code);
+  else if (new URLSearchParams(location.search).has('tutor')) setupCpu(true);
+  else chooseMode();
   if (HAS_FB) fbResume();
   document.fonts.ready.then(layout);
