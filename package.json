@@ -1,6 +1,6 @@
 {
   "name": "chaskiboom-lab",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Tutor Interactivo de Ajedrez",
   "scripts": {
     "test": "node --experimental-strip-types --test tests/*.test.ts",

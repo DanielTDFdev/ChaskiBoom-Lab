@@ -1,5 +1,9 @@
 # ChaskiBoom-Lab
 
+## 0.10.0
+
+Verificar la narración del tutor y la legibilidad de las flechas en teléfonos físicos, con ambos colores y distintos tamaños de pantalla.
+
 ## 0.9.0
 
 Probar el acceso con dos cuentas Google reales en dispositivos físicos, la recepción de avisos en segundo plano y la reconexión después de un cambio de red.

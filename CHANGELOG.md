@@ -1,5 +1,9 @@
 # ChaskiBoom-Lab
 
+## 0.10.0
+
+El tutor explica las jugadas de ambos colores con voz y flechas en el tablero contra la CPU. Podés apagarlo desde el menú sin reiniciar la partida. El entrenamiento adopta el escudo, las tipografías y los marcos de la portada para mantener la identidad del juego.
+
 ## 0.9.0
 
 Se recuperaron la portada, los controles, el juego online, los relojes y los sonidos de BattleChess. El tablero 2D y el tutor comparten el selector de piezas. El análisis pedagógico de las partidas online queda disponible al terminar.

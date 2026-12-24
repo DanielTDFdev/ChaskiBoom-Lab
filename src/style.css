@@ -192,13 +192,13 @@ h1 {
 }
 .primary {
   background: #e3a246;
-  color: #0b2924;
+  color: #1d140c;
   font-weight: 800;
   padding: 12px 19px;
 }
 .primary:hover:not(:disabled) {
   background: #f2c37f;
-  color: #0b2924;
+  color: #1d140c;
 }
 .heading > button {
   margin-left: auto;
@@ -498,7 +498,7 @@ h2 svg {
   color: var(--accent);
 }
 .intro {
-  background: url("/mentor.svg") no-repeat right -10px top -8px / 38% auto;
+  background: url("/battle/logo.webp") no-repeat right -10px top -8px / 38% auto;
   min-height: 152px;
 }
 h3 {
@@ -639,7 +639,7 @@ select {
 }
 input,
 progress {
-  accent-color: #52c3a5;
+  accent-color: var(--accent);
 }
 dialog .primary,
 progress,
@@ -1349,7 +1349,7 @@ dialog:has(.daniela) {
   margin: 0 0 0 auto;
   padding: 10px 12px;
   background: #e3a246;
-  color: #0b2924;
+  color: #1d140c;
 }
 .cell[data-focus] {
   outline: 4px solid #164d46;
@@ -1502,3 +1502,68 @@ dialog:has(.daniela) {
 .tutor-clock {font-size:14px; font-weight:700; border-radius:4px; padding:2px 6px; background:var(--soft); font-variant-numeric:tabular-nums}
 .tutor-clock.active {background:var(--ink);color:var(--bg)}
 @media(max-width:540px){.player .color { display:none } .wordmark {font-size:15px} .home-link img {width:38px} }
+
+/* El entrenamiento comparte el salón, los marcos y la tipografía de BattleChess. */
+.app {
+  --display:"Cinzel Variable", Georgia, serif;
+  --body:"EB Garamond Variable", Georgia, serif;
+  --brass:#805b30;
+  background:radial-gradient(ellipse at top,#352637 0,var(--bg) 74%);
+  font:500 17px var(--body);
+}
+.app.light {
+  --bg:#f3ead9; --card:#fffaf0; --line:#d5b88b; --muted:#6e5946;
+  --ink:#352530; --accent:#82430a; --tint:#f5dfba; --soft:#f4eadb;
+  --hero:#f6e4c6; --brass:#b47d37;
+  background:var(--bg);
+}
+.app header {border-bottom:1px solid var(--brass);box-shadow:0 3px 16px #10091744}
+.app .home-link img {width:78px;height:69px}
+.app .wordmark, .app h1, .app h2, .app nav button, .app .player strong, .app .cell small {
+  font-family:var(--display);letter-spacing:0
+}
+.app h1 {font-size:clamp(19px,2.2vw,27px);font-weight:700}
+.app h2 {font-size:17px}
+.app h3 {letter-spacing:0}
+.app p {font-size:17px;line-height:1.35}
+.app .primary, .app .modes button[aria-pressed=true] {
+  background:#e3a246;color:#1d140c;border-radius:4px;
+}
+.app .primary:hover:not(:disabled){background:#f2c37f}
+.app .modes,.app .tools button,.app .status {border:1px solid var(--brass);border-radius:5px}
+.app .heading .modes button,.app .tools button {font-size:16px}
+.app .player {
+  padding:3px 8px; margin:6px 0; height:38px;
+  background:var(--card); border:1px solid var(--brass);border-radius:4px;
+  color:var(--ink);font-size:14px;
+}
+.app .player:has(.active) {border-color:#e3a246}
+.app .avatar {height:26px;width:26px;background:var(--tint);color:var(--accent);border-radius:3px}
+.app .avatar svg {width:18px}
+.app .frame {border:5px solid #432f22;outline:1px solid #805b30;box-shadow:0 4px 14px #0b071044}
+.app .board .cell {border-radius:0}
+.app .cell .piece {width:92%;height:92%}
+.app section,.app .course,.app dialog,.app main > details {
+  border-radius:5px; border-color:var(--brass);
+}
+.app .mentor,.app dialog {
+  border:2px solid #e3a246;outline:1px solid var(--brass);outline-offset:3px;
+  box-shadow:0 8px 22px #0c061733
+}
+.app .intro:not(.compact) {background-size:32% auto;background-position:right center}
+.app .tools button {white-space:normal;line-height:1.05}
+@media(max-width:1000px){
+  .app .home-link img {height:52px;width:58px}
+  .app .bar strong {font-size:18px}
+  .app nav button {font-size:13px}
+}
+@media(max-width:540px){
+  .app .home-link img {height:46px;width:52px;margin-right:6px}
+  .app .wordmark {font-size:15px}
+  .app .heading h1 {font-size:16px}
+  .app .heading .status {font-size:12px}
+  .app .player {font-size:12px;gap:5px}
+  .app .player small {font-size:12px}
+  .app .heading .modes button,.app .tools button {font-size:15px}
+  .app nav button {font-size:12px}
+}

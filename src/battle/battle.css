@@ -628,3 +628,36 @@ body:has(#modal:not([hidden]) .home) #modal { background:radial-gradient(ellipse
  #modal .mLogo { max-height:16dvh; object-fit:contain }
  .home .hCard {padding-block:9px}
 }
+
+/* Reserve the same space between phrases so a piece never moves under a finger. */
+#liveSlot {display:none}
+.tutoring #liveSlot {
+ display:grid; align-items:center; width:min(100%, 440px); min-width:0;
+ height:126px; padding:7px 11px; pointer-events:auto; text-align:left;
+ background:#221b28; border:1px solid #805b30; border-radius:6px;
+ box-shadow:0 3px 14px #0003;
+}
+#livePanel:not([hidden]) + #liveIdle {display:none}
+#liveIdle {text-align:center; color:var(--muted); font-size:17px}
+#livePanel {display:grid; gap:4px; min-width:0}
+.liveHeading,.liveControls {display:flex; align-items:center; gap:6px}
+.liveHeading {font:700 13px var(--display); color:var(--torch)}
+.liveHeading img {width:25px;height:22px}
+#liveCount {margin-left:auto; color:var(--muted); font-size:12px}
+#liveText {font:500 17px/1.1 var(--body); margin:0; height:3.3em; overflow:auto}
+.liveControls button {font-size:15px; padding:4px 9px; line-height:1.1}
+#liveNext {margin-left:auto}
+#mentorBtn[aria-pressed=true] {background:var(--torch);color:#19141d}
+#liveArrows, #liveArrows svg {position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:6}
+#liveArrows svg {filter:drop-shadow(0 1px 1px #21142e88)}
+#liveArrows .guide-own {color:#02bf82}
+#liveArrows .guide-rival {color:#9956ed}
+#liveArrows .guide-attack {color:#fa394c}
+#liveArrows .guide-cover {color:#247cf1}
+.tutoring .top .sub {display:none}
+body.wide.tutoring .top h1 img {height:clamp(54px,calc(100dvh - 735px),145px)}
+@media(max-height:700px){
+  body.tutoring .top h1 {display:none}
+  body.tutoring .top {padding-block:4px;gap:2px}
+  body.tutoring #caption {display:none}
+}
