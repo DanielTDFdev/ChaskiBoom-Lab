@@ -1,5 +1,10 @@
 # ChaskiBoom-Lab
 
+## 0.9.0
+
+Probar el acceso con dos cuentas Google reales en dispositivos físicos, la recepción de avisos en segundo plano y la reconexión después de un cambio de red.
+
+
 Probar el laboratorio en dispositivos físicos y evaluar nuevas modalidades de práctica.
 
 ## Antecedentes de chess-mentor

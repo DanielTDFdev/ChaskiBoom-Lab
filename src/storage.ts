@@ -47,7 +47,9 @@ export function sound(move: import("chess.js").Move) {
     ? "check"
     : move.san.startsWith("O-O")
       ? "castle"
-      : "move_" + move.color;
+      : move.captured
+        ? "come"
+        : "move_" + move.color;
   void new Audio("./sounds/" + clip + ".mp3")
     .play()
     .catch(() => tone(!!move.captured));

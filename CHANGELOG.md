@@ -1,5 +1,11 @@
 # ChaskiBoom-Lab
 
+## 0.9.0
+
+Se recuperaron la portada, los controles, el juego online, los relojes y los sonidos de BattleChess. El tablero 2D y el tutor comparten el selector de piezas. El análisis pedagógico de las partidas online queda disponible al terminar.
+
+## 0.8.0
+
 Se integraron las piezas, el tablero y los efectos de BattleChess con el tutor, con almacenamiento separado y despliegue independiente.
 
 ## Antecedentes de chess-mentor

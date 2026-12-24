@@ -9,8 +9,8 @@ export default defineConfig({
         name: "ChaskiBoom-Lab · BattleChess 2D",
         short_name: "ChaskiBoom-Lab",
         lang: "es-AR",
-        theme_color: "#0e1116",
-        background_color: "#0e1116",
+        theme_color: "#19141d",
+        background_color: "#19141d",
         display: "standalone",
         icons: [192, 512].map((n) => ({
           src: n + ".png",
@@ -19,7 +19,7 @@ export default defineConfig({
         })),
       },
       workbox: {
-        globPatterns: ["**/*.{js,mjs,wav,mp3,css,html,svg,png,woff2,wasm,txt}"],
+        globPatterns: ["**/*.{js,mjs,webp,wav,mp3,css,html,svg,png,woff2,wasm,txt}"],
         globIgnores: ["**/engine/alex-v1/**", "**/node_modules/**"],
         runtimeCaching: [
           {

@@ -2,15 +2,15 @@
   box-sizing: border-box;
 }
 .app {
-  --bg: #0e1116;
-  --card: #191d25;
-  --line: #2c323c;
-  --muted: #9da6b7;
-  --ink: #f4f6fb;
-  --accent: #64e5c0;
-  --tint: #203a37;
-  --soft: #202630;
-  --hero: #183333;
+  --bg: #19141d;
+  --card: #221b28;
+  --line: #49384a;
+  --muted: #b9abc2;
+  --ink: #ede4d1;
+  --accent: #e3a246;
+  --tint: #453124;
+  --soft: #302535;
+  --hero: #382822;
   background: var(--bg);
   color: var(--ink);
   font:
@@ -191,13 +191,13 @@ h1 {
   margin-bottom: 21px;
 }
 .primary {
-  background: #64e5c0;
+  background: #e3a246;
   color: #0b2924;
   font-weight: 800;
   padding: 12px 19px;
 }
 .primary:hover:not(:disabled) {
-  background: #8df3d5;
+  background: #f2c37f;
   color: #0b2924;
 }
 .heading > button {
@@ -1348,7 +1348,7 @@ dialog:has(.daniela) {
   width: auto;
   margin: 0 0 0 auto;
   padding: 10px 12px;
-  background: #64e5c0;
+  background: #e3a246;
   color: #0b2924;
 }
 .cell[data-focus] {
@@ -1495,3 +1495,10 @@ dialog:has(.daniela) {
     transform: none;
   }
 }
+
+.home-link { text-decoration:none; color:var(--ink) }
+.home-link img { width:46px; height:42px; object-fit:contain }
+.wordmark, .tutor-clock {font-family:'Cinzel Variable',Georgia,serif}
+.tutor-clock {font-size:14px; font-weight:700; border-radius:4px; padding:2px 6px; background:var(--soft); font-variant-numeric:tabular-nums}
+.tutor-clock.active {background:var(--ink);color:var(--bg)}
+@media(max-width:540px){.player .color { display:none } .wordmark {font-size:15px} .home-link img {width:38px} }
