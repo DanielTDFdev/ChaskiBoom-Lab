@@ -637,7 +637,6 @@ body:has(#modal:not([hidden]) .home) #modal { background:radial-gradient(ellipse
  background:#221b28; border:1px solid #805b30; border-radius:6px;
  box-shadow:0 3px 14px #0003;
 }
-#livePanel:not([hidden]) + #liveIdle {display:none}
 #liveIdle {text-align:center; color:var(--muted); font-size:17px}
 #livePanel {display:grid; gap:4px; min-width:0}
 .liveHeading,.liveControls {display:flex; align-items:center; gap:6px}
@@ -655,9 +654,23 @@ body:has(#modal:not([hidden]) .home) #modal { background:radial-gradient(ellipse
 #liveArrows .guide-attack {color:#fa394c}
 #liveArrows .guide-cover {color:#247cf1}
 .tutoring .top .sub {display:none}
-body.wide.tutoring .top h1 img {height:clamp(54px,calc(100dvh - 735px),145px)}
 @media(max-height:700px){
   body.tutoring .top h1 {display:none}
   body.tutoring .top {padding-block:4px;gap:2px}
   body.tutoring #caption {display:none}
+}
+
+#mentorModes, #reviewTabs {display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:100%}
+#mentorModes button, #reviewTabs button {font:600 16px var(--body);padding:6px 2px}
+#reviewTabs button {padding:2px;font-size:15px}
+#reviewTabs:empty {display:none}
+#liveSlot:has(section:not([hidden])) #liveIdle {display:none}
+#moveReview {min-width:0;display:grid;gap:4px}
+#reviewText {margin:0;font:500 16px/1.12 var(--body);height:3.36em;overflow:auto}
+#moveReview .liveControls {justify-content:space-between}
+#liveBack {min-width:28px}
+#liveSlot .liveControls button {padding-inline:6px}
+body.wide.tutoring .top h1 img {height:clamp(44px,calc(100dvh - 770px),145px)}
+@media (max-height:680px) {
+  body.wide.tutoring .top h1 {display:none}
 }

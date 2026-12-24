@@ -1,5 +1,9 @@
 # ChaskiBoom-Lab
 
+## 0.12.0
+
+Probar los cambios de modo y las variantes de defensa en dispositivos físicos con poca memoria, especialmente mientras se carga el motor de análisis.
+
 ## 0.11.0
 
 Comprobar en teléfonos físicos el cambio de piezas, los controles de audio y el reloj desde ambos accesos al tablero de la CPU.

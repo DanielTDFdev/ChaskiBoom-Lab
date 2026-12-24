@@ -7,10 +7,18 @@ Laboratorio de ajedrez 2D. El tablero, las piezas, los sonidos de jugada y los e
 En la portada elegí **Set de piezas** para ver los caballos de cada uno de los 25 estilos. También podés cambiarlo en **Menú → Piezas** durante la partida y en **Configuración → Piezas 2D** en la Academia.
 
 - **Contra la CPU** ofrece seis niveles y elección de color. **Dos jugadores** permite compartir el dispositivo. En ambos modos podés elegir un cronómetro sin límite o una cuenta regresiva de 3+0, 3+2, 5+0, 10+0, 10+5 o 15+10. En 3+2 cada jugador dispone de tres minutos y suma dos segundos por jugada. Los relojes locales se detienen durante animaciones y diálogos. En dos jugadores, pulsá **Tutor** para explicar la última jugada de la posición que estás viendo.
-- En la partida contra la CPU, activá **Menú → Tutor en partida** o tocá **Tutor**. Empieza apagado y recuerda tu elección. **Voz del tutor** permite silenciar la narración sin quitar las flechas. Mientras se explica una jugada terminada, los dos relojes se pausan. Podés repetir, avanzar u omitir la explicación. Cuando elegís una pieza para explorar destinos, tu reloj sigue corriendo. Si apagás el tutor, la partida continúa desde la misma posición.
+- Durante la partida contra la CPU o el entrenamiento, elegí **Menú → Aprender, Practicar o Jugar**. Podés cambiar en cualquier turno. Se conservan el tablero, los relojes y el historial. Cambiar de modo descarta una propuesta sin confirmar y, si la CPU estaba esperando el fin de una explicación, le da el turno. El botón **Tutor** alterna entre Jugar y el último modo con ayuda.
 - **Online** requiere conexión y acceso con Google. Elegí **Nueva partida**, seleccioná Blitz, Rápida o Por días y creá un enlace o invitá a un amigo. La invitación dura 24 horas. El blanco inicia la partida. En las partidas con reloj cada jugador tiene 30 segundos para hacer su primera jugada. La cuenta regresiva normal empieza después de esas dos jugadas. El tiempo online sigue corriendo si salís del tablero. El tutor se habilita al terminar para revisar las jugadas.
 - **[Entrenar con el tutor](https://danieltdfdev.github.io/ChaskiBoom-Lab/?tutor)** abre la configuración de la CPU. Elegí nivel, color y reloj. Al comenzar, el tutor ya está activo en el mismo tablero, con los mismos sonidos, menú y 25 sets. Entrar a entrenar mantiene la preferencia del modo CPU normal. Cambiar el interruptor manualmente guarda la nueva elección.
 - **[Academia y progreso](https://danieltdfdev.github.io/ChaskiBoom-Lab/?academia#cursos)** conserva los cursos y el historial. En la pestaña **Partida** podés retomar la partida asistida guardada en versiones anteriores.
+
+### Modos del tablero contra la CPU
+
+- **Aprender** muestra destinos y comenta las jugadas con flechas y voz opcional. Después de tu jugada usá **Continuar** o tocá el tablero para avanzar. El botón **‹** retrocede un paso. Al final, **Dar turno al rival** habilita la respuesta de la CPU.
+- **Practicar** deja que juegues y avisa antes de confirmar una jugada que el motor considera muy costosa. Revisá **Mi idea**, **Amenaza** y, cuando hay una respuesta comprobada, **Defensa**. **Pensarlo de nuevo** vuelve a la posición real. **Jugar igual** confirma tu propuesta original.
+- **Jugar** oculta los destinos, consejos y alertas del tutor. Al terminar podés revisar el historial y analizar la partida.
+
+En los dos modos asistidos el análisis de riesgos se ejecuta en el dispositivo. Los relojes se pausan durante el análisis, la revisión de la propuesta y los comentarios sobre jugadas terminadas. Explorar destinos durante tu turno consume tiempo. Si falla el motor, podés confirmar o descartar la jugada sin evaluación.
 
 ### Datos online
 
